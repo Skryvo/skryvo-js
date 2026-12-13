@@ -160,7 +160,7 @@ export const GROUPS: Record<string, { summary: string; commands: Record<string, 
     commands: {
       list: { summary: "Every brand the key can use", run: ({ client }) => client().brands.list() },
       add: {
-        summary: "Add a brand read from its website (one voice training; ask first)",
+        summary: "Add a brand read from its website (ask first)",
         options: {
           name: { type: "string", required: true, help: "<name>" },
           website: { type: "string", required: true, help: "<url>" },
@@ -258,6 +258,7 @@ export const GROUPS: Record<string, { summary: string; commands: Record<string, 
           link: { type: "string", help: "<url> The page the post points to" },
           button: { type: "string", help: "<learn_more|book|order|shop|sign_up|call> Business Profile button" },
           brand,
+          draft: { type: "boolean", help: "Save it on the calendar without posting it" },
           "tiktok-privacy": {
             type: "string",
             help: "<SELF_ONLY|MUTUAL_FOLLOW_FRIENDS|FOLLOWER_OF_CREATOR|PUBLIC_TO_EVERYONE> chosen by the person",
@@ -277,6 +278,7 @@ export const GROUPS: Record<string, { summary: string; commands: Record<string, 
               link: str(ctx.values, "link"),
               button: str(ctx.values, "button"),
               brand_id: str(ctx.values, "brand"),
+              draft: ctx.values.draft ? true : undefined,
               tiktok: privacy ? ({ privacy } as S.TikTokPostSettings) : undefined,
             }),
           );

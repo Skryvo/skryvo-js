@@ -329,6 +329,7 @@
                         "title": null,
                         "media_required": "none",
                         "pictures": true,
+                        "most_pictures": 20,
                         "video": {
                           "most_bytes": 524288000,
                           "shortest_seconds": 3,
@@ -339,8 +340,11 @@
                         "comments": true,
                         "link": "in the words",
                         "options": {
-                          "as_document": {
+                          "document": {
                             "type": "boolean"
+                          },
+                          "document_title": {
+                            "type": "string"
                           }
                         },
                         "must_choose": []
@@ -1765,6 +1769,7 @@
                         "title": null,
                         "media_required": "none",
                         "pictures": true,
+                        "most_pictures": 20,
                         "video": {
                           "most_bytes": 524288000,
                           "shortest_seconds": 3,
@@ -1775,8 +1780,11 @@
                         "comments": true,
                         "link": "in the words",
                         "options": {
-                          "as_document": {
+                          "document": {
                             "type": "boolean"
+                          },
+                          "document_title": {
+                            "type": "string"
                           }
                         },
                         "must_choose": []
@@ -3328,7 +3336,7 @@
             }
           }
         },
-        "description": "Schedules a finished article to a blog channel; Skryvo publishes it with its pictures, headings and search fields and reads it back to confirm it is live. `at` moves to the next quarter hour; omitted, about five minutes from now. `as_draft: true` sends it to the blog now as a draft to review there and returns its edit link instead. `original_url` names the article's first home so a copy credits it."
+        "description": "Schedules a finished article to a blog channel; Skryvo publishes it with its pictures, headings and search fields and reads it back to confirm it is live. `at` moves to the next quarter hour; omitted, about five minutes from now. `as_draft: true` sends it to the blog now as a draft to review there and returns its edit link instead. `original_url` names the article's first home so a copy credits it. An article imported from a live address publishes on Dev.to crediting that address, but arrives on the person's own blog as a draft, and the post's `reason` says so."
       }
     },
     "/api/v1/agent/articles/{article_id}/seo": {
@@ -4600,7 +4608,7 @@
             }
           }
         },
-        "description": "Registers an https endpoint on the public internet for one or more events: post.published, post.failed, article.ready, article.failed, results.ready. Returns the endpoint with its signing `secret`, shown this once; store it to verify deliveries. A workspace keeps up to 3 on Hobby, 10 on Pro, 25 on Enterprise. An account that can only read, before a trial or after a plan ends, adds none. Each delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row."
+        "description": "Registers an https endpoint on the public internet for one or more events: post.published, post.failed, article.ready, article.failed, results.ready. Returns the endpoint with its signing `secret`, shown this once; store it to verify deliveries. A workspace keeps up to 3 on Hobby, 10 on Pro, 25 on Team, 50 on Agency. An account that can only read, before a trial or after a plan ends, adds none. Each delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row."
       }
     },
     "/api/v1/agent/webhooks/{webhook_id}": {
@@ -5061,6 +5069,23 @@
             ],
             "title": "Image Url",
             "description": "This channel's picture"
+          },
+          "image_urls": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 300,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Urls",
+            "description": "This channel's pictures in order, a carousel; the first is the cover"
           },
           "video_id": {
             "anyOf": [
@@ -5826,8 +5851,9 @@
           "text": {
             "type": "string",
             "maxLength": 5000,
-            "minLength": 1,
-            "title": "Text"
+            "title": "Text",
+            "description": "Shared words; may be empty when every channel has its own",
+            "default": ""
           },
           "channel_ids": {
             "items": {
@@ -5850,6 +5876,12 @@
             ],
             "title": "At",
             "description": "When to publish; omitted, in about 5 minutes"
+          },
+          "draft": {
+            "type": "boolean",
+            "title": "Draft",
+            "description": "Save on the calendar without posting it",
+            "default": false
           },
           "image_url": {
             "anyOf": [
@@ -5946,7 +5978,6 @@
         },
         "type": "object",
         "required": [
-          "text",
           "channel_ids"
         ],
         "title": "SchedulePostRequest"
@@ -6643,7 +6674,37 @@
           "altered": {
             "type": "boolean",
             "title": "Altered",
+            "description": "Realistic altered or synthetic content: a real person seeming to say or do what they didn't, altered footage of a real event or place, or a realistic scene that didn't happen. YouTube labels the video",
             "default": false
+          },
+          "paid_promotion": {
+            "type": "boolean",
+            "title": "Paid Promotion",
+            "description": "The video includes paid promotion, such as a sponsor or a paid product placement. YouTube tells viewers",
+            "default": false
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "10",
+              "15",
+              "17",
+              "19",
+              "20",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29"
+            ],
+            "title": "Category",
+            "description": "YouTube's category id: 1 Film & Animation, 2 Autos & Vehicles, 10 Music, 15 Pets & Animals, 17 Sports, 19 Travel & Events, 20 Gaming, 22 People & Blogs, 23 Comedy, 24 Entertainment, 25 News & Politics, 26 Howto & Style, 27 Education, 28 Science & Technology, 29 Nonprofits & Activism",
+            "default": "22"
           }
         },
         "type": "object",
@@ -6651,7 +6712,7 @@
           "made_for_kids"
         ],
         "title": "YouTubePostSettings",
-        "description": "What YouTube asks of every upload, its tags, and the person's word on altered content."
+        "description": "What YouTube asks of every upload, its tags, category and the person's two disclosures."
       },
       "Error": {
         "type": "object",
@@ -6997,6 +7058,12 @@
           "pictures": {
             "title": "Pictures",
             "type": "boolean"
+          },
+          "most_pictures": {
+            "default": 0,
+            "description": "Pictures one post takes; a carousel up to this",
+            "title": "Most Pictures",
+            "type": "integer"
           },
           "video": {
             "anyOf": [
@@ -8337,6 +8404,14 @@
             "default": null,
             "title": "Vsusual"
           },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "The platform's own counts, only those it gives",
+            "title": "Counts",
+            "type": "object"
+          },
           "collectedAt": {
             "anyOf": [
               {
@@ -8590,6 +8665,7 @@
                 "enum": [
                   "draft",
                   "scheduled",
+                  "needs_account",
                   "going_out",
                   "posted",
                   "didnt_post"

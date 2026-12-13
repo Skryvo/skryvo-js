@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+- `posts.schedule` takes `draft`, which saves a post on the calendar without posting it; `skryvo posts
+  schedule --draft` does the same.
+- A post's `status` can be `needs_account`: it was scheduled before its channel was connected, and goes out once
+  the account is there.
+- YouTube settings take `category` and `paid_promotion`, and a channel says the most pictures a post may carry.
+- Adding a brand uses no monthly allowance.
+
 ## 0.1.1
 
 - Published from GitHub Actions through npm trusted publishing, with signed provenance; no npm token is stored.

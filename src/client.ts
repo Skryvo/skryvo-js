@@ -179,7 +179,7 @@ export class Brands extends Group {
   async list() {
     return (await this.read<S.BrandsResponse>("/brands")).brands;
   }
-  /** Reads a new brand from its website in the background; uses one voice training. */
+  /** Reads a new brand from its website in the background; uses no monthly allowance. */
   add(body: S.AddBrandRequest) {
     return this.send<S.AddBrandResponse>("/brands", body);
   }

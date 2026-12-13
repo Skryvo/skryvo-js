@@ -31,6 +31,8 @@ export interface ChannelPost {
   text?: string | null;
   /** This channel's picture */
   image_url?: string | null;
+  /** This channel's pictures in order, a carousel; the first is the cover */
+  image_urls?: string[] | null;
   /** One of the person's finished videos */
   video_id?: string | null;
   /** Where the platform shows one */
@@ -146,10 +148,13 @@ export interface SaveDefaultsRequest {
 }
 
 export interface SchedulePostRequest {
-  text: string;
+  /** Shared words; may be empty when every channel has its own */
+  text?: string;
   channel_ids: string[];
   /** When to publish; omitted, in about 5 minutes */
   at?: string | null;
+  /** Save on the calendar without posting it */
+  draft?: boolean;
   image_url?: string | null;
   /** A picture per channel: {channel_id: image_url} */
   images?: Record<string, string> | null;
@@ -245,12 +250,17 @@ export interface WritePostRequest {
   callback_url?: string | null;
 }
 
-/** What YouTube asks of every upload, its tags, and the person's word on altered content. */
+/** What YouTube asks of every upload, its tags, category and the person's two disclosures. */
 export interface YouTubePostSettings {
   privacy?: "public" | "unlisted" | "private";
   made_for_kids: boolean;
   tags?: string[];
+  /** Realistic altered or synthetic content: a real person seeming to say or do what they didn't, altered footage of a real event or place, or a realistic scene that didn't happen. YouTube labels the video */
   altered?: boolean;
+  /** The video includes paid promotion, such as a sponsor or a paid product placement. YouTube tells viewers */
+  paid_promotion?: boolean;
+  /** YouTube's category id: 1 Film & Animation, 2 Autos & Vehicles, 10 Music, 15 Pets & Animals, 17 Sports, 19 Travel & Events, 20 Gaming, 22 People & Blogs, 23 Comedy, 24 Entertainment, 25 News & Politics, 26 Howto & Style, 27 Education, 28 Science & Technology, 29 Nonprofits & Activism */
+  category?: "1" | "2" | "10" | "15" | "17" | "19" | "20" | "22" | "23" | "24" | "25" | "26" | "27" | "28" | "29";
 }
 
 export interface ErrorBody {
@@ -324,6 +334,8 @@ export interface PostRules {
   title?: number | null;
   media_required: "picture" | "clip" | "either" | "none";
   pictures: boolean;
+  /** Pictures one post takes; a carousel up to this */
+  most_pictures?: number;
   video?: VideoLimits | null;
   thread_posts: number;
   poll: boolean;
@@ -544,6 +556,8 @@ export interface TopPost {
   clicks?: number | null;
   rate?: number | null;
   vsUsual?: number | null;
+  /** The platform's own counts, only those it gives */
+  counts?: Record<string, number>;
   collectedAt?: string | null;
   removed: boolean;
   tagged: boolean;
@@ -583,7 +597,7 @@ export interface Post {
   channel_id?: string | null;
   date?: string | null;
   time?: string | null;
-  status?: "draft" | "scheduled" | "going_out" | "posted" | "didnt_post" | null;
+  status?: "draft" | "scheduled" | "needs_account" | "going_out" | "posted" | "didnt_post" | null;
   reason?: string | null;
   awaiting_approval: boolean;
   reviewer_approval?: string | null;
