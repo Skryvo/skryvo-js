@@ -1,7 +1,7 @@
 {
   "name": "skryvo",
-  "version": "0.1.2",
-  "description": "Skryvo for Node.js and the command line: write, design and schedule posts and articles in a brand's voice.",
+  "version": "0.2.0",
+  "description": "Skryvo for Node.js and the command line: write, design and schedule your social posts in your brand's voice, and write fact-checked articles and publish them to your blog.",
   "keywords": [
     "skryvo",
     "social media",

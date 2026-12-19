@@ -178,18 +178,6 @@ export interface TikTokPostSettings {
   branded_content?: boolean;
 }
 
-export interface WriteAdRequest {
-  product: string;
-  platforms: string[];
-  what_it_is?: string;
-  benefits?: string[] | null;
-  goal?: string;
-  link?: string | null;
-  brand_id?: string | null;
-  language?: string;
-  variations?: number;
-}
-
 export interface WriteArticleRequest {
   plan_id: string;
   headline?: string | null;
@@ -203,33 +191,6 @@ export interface WriteArticleRequest {
   length?: number | null;
   style?: string | null;
   language?: string | null;
-}
-
-export interface WriteEmailRequest {
-  about: string;
-  brand_id?: string | null;
-  email_type?: string | null;
-  tone?: string | null;
-  language?: string | null;
-  audience?: string | null;
-  call_to_action?: string | null;
-  /** Body words */
-  length?: number | null;
-  confirmed?: boolean;
-}
-
-export interface WriteListingRequest {
-  product: string;
-  features: string[];
-  brand_id?: string | null;
-  marketplace?: string | null;
-  tone?: string | null;
-  audience?: string | null;
-  language?: string | null;
-  overview?: string | null;
-  price?: number | null;
-  keywords?: string | null;
-  confirmed?: boolean;
 }
 
 export interface WritePostRequest {
@@ -643,7 +604,6 @@ export interface PlanSummary {
   total_items: number;
   blogs?: number;
   social_posts?: number;
-  emails?: number;
   repurposed?: number;
 }
 
@@ -658,70 +618,6 @@ export interface GeneratedPlanResponse {
 
 export interface Added {
   added: number;
-}
-
-export interface AdReady {
-  score: number;
-  ready: boolean;
-  checks?: ReadyCheck[];
-}
-
-export interface Asset {
-  text: string;
-  chars: number;
-  type?: string | null;
-  pin?: string | null;
-  hook_chars?: number | null;
-  hook_ok?: boolean | null;
-}
-
-/** Echoes the platform spec so the client never hard-codes a limit of its own. */
-export interface AssetLimit {
-  key: string;
-  label: string;
-  max_chars: number;
-  recommended_chars: number;
-  hook_chars?: number | null;
-  serves_count?: number;
-}
-
-export interface ClaimFlag {
-  asset_ref: string;
-  claim: string;
-  reason: string;
-  fix?: string | null;
-}
-
-export interface PlatformResult {
-  platform: string;
-  label: string;
-  variations?: Variation[];
-  limits?: AssetLimit[];
-  pin_advice?: string | null;
-  sitelink_ideas?: string[];
-}
-
-export interface ReadyCheck {
-  id: string;
-  status: "pass" | "warn" | "fail";
-  detail?: string | null;
-  fixable?: boolean;
-  violations?: string[];
-  flags?: ClaimFlag[];
-}
-
-export interface Variation {
-  angle: string;
-  angle_label: string;
-  angle_reason: string;
-  assets?: Record<string, Asset[]>;
-  cta?: string | null;
-  ad_ready?: AdReady | null;
-}
-
-export interface AdsWritten {
-  generation_id?: string | null;
-  platforms: Record<string, PlatformResult>;
 }
 
 export interface Found {
@@ -992,49 +888,6 @@ export interface Repurposed {
   left: Allowance;
 }
 
-export interface EmailToConfirm {
-  status: "confirm";
-  about: string;
-  brand_id?: string | null;
-  settings: Setting[];
-  cost: OneGeneration;
-  left: Allowance;
-}
-
-export interface EmailWritten {
-  status: "written";
-  brand_id?: string | null;
-  generation_id: string;
-  subject_lines: string[];
-  preheader?: string | null;
-  body?: string | null;
-  call_to_action?: string | null;
-  settings: Setting[];
-}
-
-export interface OneGeneration {
-  generations: number;
-}
-
-export interface ListingToConfirm {
-  status: "confirm";
-  product: string;
-  brand_id?: string | null;
-  settings: Setting[];
-  cost: OneGeneration;
-  left: Allowance;
-}
-
-export interface ListingWritten {
-  status: "written";
-  brand_id?: string | null;
-  generation_id: string;
-  title?: string | null;
-  /** The marketplace's own fields */
-  listing: Record<string, unknown>;
-  settings: Setting[];
-}
-
 export interface EnoughFor {
   articles?: number | "unlimited" | null;
   post_batches?: number | "unlimited" | null;
@@ -1241,9 +1094,6 @@ export type PlanCalendarResponse = GeneratedPlanResponse;
 /** Add plan rows to the calendar */
 export type AcceptPlanResponse = Added;
 
-/** Write ad copy */
-export type WriteAdResponse = AdsWritten;
-
 /** Find earlier work */
 export type FindContentResponse = FoundContent;
 
@@ -1285,12 +1135,6 @@ export type ImportArticleResponse = ArticleImported;
 
 /** Turn an article into posts */
 export type RepurposeArticleResponse = Repurposed;
-
-/** Write an email */
-export type WriteEmailResponse = EmailToConfirm | EmailWritten;
-
-/** Write a product listing */
-export type WriteListingResponse = ListingToConfirm | ListingWritten;
 
 /** What this month still allows */
 export type BalanceResponse = Balance;

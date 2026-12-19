@@ -520,115 +520,6 @@ export const GROUPS: Record<string, { summary: string; commands: Record<string, 
       },
     },
   },
-  emails: {
-    summary: "Marketing emails in the brand's voice; nothing is sent",
-    commands: {
-      write: {
-        summary: "Write an email: subject lines, preheader, body, call to action",
-        data: true,
-        options: {
-          about: { type: "string", required: true, help: "<words>" },
-          brand,
-          type: {
-            type: "string",
-            help: "<welcome|promotional|newsletter|follow_up|re_engagement|transactional|announcement>",
-          },
-          tone,
-          language,
-          audience,
-          cta: { type: "string", help: "<words>" },
-          length: { type: "string", help: "<words> 100 to 1000" },
-          confirmed,
-        },
-        run: (ctx) =>
-          ctx.client().emails.write(
-            body<S.WriteEmailRequest>(ctx, {
-              about: str(ctx.values, "about"),
-              brand_id: str(ctx.values, "brand"),
-              email_type: str(ctx.values, "type"),
-              tone: str(ctx.values, "tone"),
-              language: str(ctx.values, "language"),
-              audience: str(ctx.values, "audience"),
-              call_to_action: str(ctx.values, "cta"),
-              length: num(ctx.values, "length"),
-              confirmed: ctx.values.confirmed ? true : undefined,
-            }),
-          ),
-      },
-    },
-  },
-  listings: {
-    summary: "Product listings for a marketplace",
-    commands: {
-      write: {
-        summary: "Write a listing from one to ten features",
-        data: true,
-        options: {
-          product: { type: "string", required: true, help: "<name>" },
-          feature: { type: "string", multiple: true, required: true, help: "<words>" },
-          brand,
-          marketplace: { type: "string", help: "<amazon|shopify|etsy|ebay|walmart|tiktok_shop|google_shopping|…>" },
-          tone,
-          audience,
-          language,
-          overview: { type: "string", help: "<words>" },
-          price: { type: "string", help: "<number>" },
-          keywords: { type: "string", help: "<words>" },
-          confirmed,
-        },
-        run: (ctx) =>
-          ctx.client().listings.write(
-            body<S.WriteListingRequest>(ctx, {
-              product: str(ctx.values, "product"),
-              features: list(ctx.values, "feature"),
-              brand_id: str(ctx.values, "brand"),
-              marketplace: str(ctx.values, "marketplace"),
-              tone: str(ctx.values, "tone"),
-              audience: str(ctx.values, "audience"),
-              language: str(ctx.values, "language"),
-              overview: str(ctx.values, "overview"),
-              price: num(ctx.values, "price"),
-              keywords: str(ctx.values, "keywords"),
-              confirmed: ctx.values.confirmed ? true : undefined,
-            }),
-          ),
-      },
-    },
-  },
-  ads: {
-    summary: "Ad copy per ad platform; nothing runs",
-    commands: {
-      write: {
-        summary: "Write ad variations (one generation)",
-        data: true,
-        options: {
-          product: { type: "string", required: true, help: "<name>" },
-          platform: { type: "string", multiple: true, required: true, help: "<name> e.g. google_ads" },
-          "what-it-is": { type: "string", help: "<words>" },
-          benefit: { type: "string", multiple: true, help: "<words> Up to 5" },
-          goal: { type: "string", help: "<goal> (default conversion)" },
-          link: { type: "string", help: "<url>" },
-          brand,
-          language,
-          variations: { type: "string", help: "<1-6> (default 3)" },
-        },
-        run: (ctx) =>
-          ctx.client().ads.write(
-            body<S.WriteAdRequest>(ctx, {
-              product: str(ctx.values, "product"),
-              platforms: list(ctx.values, "platform"),
-              what_it_is: str(ctx.values, "what-it-is"),
-              benefits: list(ctx.values, "benefit"),
-              goal: str(ctx.values, "goal"),
-              link: str(ctx.values, "link"),
-              brand_id: str(ctx.values, "brand"),
-              language: str(ctx.values, "language"),
-              variations: num(ctx.values, "variations"),
-            }),
-          ),
-      },
-    },
-  },
   calendar: {
     summary: "Plan a week or a month of topics",
     commands: {
@@ -664,9 +555,9 @@ export const GROUPS: Record<string, { summary: string; commands: Record<string, 
     summary: "Earlier work",
     commands: {
       find: {
-        summary: "Earlier articles, posts, emails, listings and ads, newest first",
+        summary: "Earlier articles and posts, newest first",
         options: {
-          kind: { type: "string", help: "<article|post|email|listing|ad>" },
+          kind: { type: "string", help: "<article|post>" },
           limit: { type: "string", help: "<n> Up to 50 (default 20)" },
         },
         run: ({ client, values }) =>

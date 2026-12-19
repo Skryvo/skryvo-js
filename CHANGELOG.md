@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Removed the email, product listing and ad copy actions: Skryvo no longer writes them.
+- `emails`, `listings` and `ads` are gone from the SDK and the `skryvo` command, with their types; `content.find`
+  finds articles and posts.
+
 ## 0.1.2
 
 - `posts.schedule` takes `draft`, which saves a post on the calendar without posting it; `skryvo posts

@@ -336,15 +336,6 @@ export const OPERATIONS = [
     "response": "WebhookDeliveriesResponse"
   },
   {
-    "id": "write_ad",
-    "method": "POST",
-    "path": "/ads",
-    "summary": "Write ad copy",
-    "body": "WriteAdRequest",
-    "query": [],
-    "response": "WriteAdResponse"
-  },
-  {
     "id": "write_article",
     "method": "POST",
     "path": "/articles",
@@ -352,24 +343,6 @@ export const OPERATIONS = [
     "body": "WriteArticleRequest",
     "query": [],
     "response": "WriteArticleResponse"
-  },
-  {
-    "id": "write_email",
-    "method": "POST",
-    "path": "/emails",
-    "summary": "Write an email",
-    "body": "WriteEmailRequest",
-    "query": [],
-    "response": "WriteEmailResponse"
-  },
-  {
-    "id": "write_listing",
-    "method": "POST",
-    "path": "/listings",
-    "summary": "Write a product listing",
-    "body": "WriteListingRequest",
-    "query": [],
-    "response": "WriteListingResponse"
   },
   {
     "id": "write_post",

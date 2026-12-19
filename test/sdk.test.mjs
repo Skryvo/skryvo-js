@@ -51,9 +51,6 @@ test("every operation in the spec has a method", async () => {
   await skryvo.articles.results(id);
   await skryvo.articles.import({ is_mine: true, url: "https://example.com/post" });
   await skryvo.articles.repurpose(id, { platforms: ["linkedin"] });
-  await skryvo.emails.write({ about: "Spring menu" });
-  await skryvo.listings.write({ product: "Board", features: ["Oak"] });
-  await skryvo.ads.write({ product: "Board", platforms: ["google_ads"] });
   await skryvo.calendar.plan({ start_date: "2026-12-01" });
   await skryvo.calendar.accept({
     items: [{ date: "2026-12-01", time: "09:00", content_type: "social_media", topic: "t" }],

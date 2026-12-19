@@ -1,7 +1,7 @@
 # skryvo
 
-The Skryvo SDK for Node.js and the `skryvo` command line: write posts, articles, emails, ads and listings in a
-brand's voice, design their pictures, and schedule them to the person's channels once they approve.
+The Skryvo SDK for Node.js and the `skryvo` command line: write, design and schedule your social posts in your
+brand's voice, and write fact-checked articles and publish them to your blog.
 
 [Skryvo](https://skryvo.ai) is a hosted AI content platform. This package is a typed client for its agent API
 (`https://api.skryvo.ai/api/v1/agent`), a command-line tool built on it, and a helper that verifies webhook
@@ -124,9 +124,6 @@ be reached, `2` for a usage mistake. Every command has `--help`. Commands that s
 | `articles.results(id)` | `results article <id>` | `GET /articles/{id}/results` |
 | `articles.import(body)` | `articles import --url\|--file --mine` | `POST /articles/import` |
 | `articles.repurpose(id, body)` | `articles repurpose <id> --platform` | `POST /articles/{id}/posts` |
-| `emails.write(body)` | `emails write` | `POST /emails` |
-| `listings.write(body)` | `listings write` | `POST /listings` |
-| `ads.write(body)` | `ads write` | `POST /ads` |
 | `calendar.plan(body)` | `calendar plan --start` | `POST /calendar/plan` |
 | `calendar.accept(body)` | `calendar accept --file` | `POST /calendar/accept` |
 | `content.find({ kind, limit })` | `content find` | `GET /content` |

@@ -2,7 +2,7 @@ import { ConnectionError, SkryvoError, errorFromResponse } from "./errors.js";
 import type * as S from "./generated/schemas.js";
 import { VERSION } from "./version.js";
 
-export type ContentKind = "article" | "post" | "email" | "listing" | "ad";
+export type ContentKind = "article" | "post";
 
 export const DEFAULT_BASE_URL = "https://api.skryvo.ai/api/v1/agent";
 
@@ -40,9 +40,6 @@ export class Skryvo {
   readonly posts: Posts;
   readonly pictures: Pictures;
   readonly articles: Articles;
-  readonly emails: Emails;
-  readonly listings: Listings;
-  readonly ads: Ads;
   readonly calendar: Calendar;
   readonly content: Content;
   readonly videos: Videos;
@@ -75,9 +72,6 @@ export class Skryvo {
     this.posts = new Posts(this);
     this.pictures = new Pictures(this);
     this.articles = new Articles(this);
-    this.emails = new Emails(this);
-    this.listings = new Listings(this);
-    this.ads = new Ads(this);
     this.calendar = new Calendar(this);
     this.content = new Content(this);
     this.videos = new Videos(this);
@@ -295,24 +289,6 @@ export class Articles extends Group {
   /** One post per platform from a finished article, ready for `posts.schedule`. */
   repurpose(articleId: string, body: S.RepurposeArticleRequest) {
     return this.send<S.RepurposeArticleResponse>(`/articles/${seg(articleId)}/posts`, body);
-  }
-}
-
-export class Emails extends Group {
-  write(body: S.WriteEmailRequest) {
-    return this.send<S.WriteEmailResponse>("/emails", body);
-  }
-}
-
-export class Listings extends Group {
-  write(body: S.WriteListingRequest) {
-    return this.send<S.WriteListingResponse>("/listings", body);
-  }
-}
-
-export class Ads extends Group {
-  write(body: S.WriteAdRequest) {
-    return this.send<S.WriteAdResponse>("/ads", body);
   }
 }
 
