@@ -136,6 +136,16 @@ be reached, `2` for a usage mistake. Every command has `--help`. Commands that s
 | `webhooks.test(id)` | `webhooks test <id>` | `POST /webhooks/{id}/test` |
 | `webhooks.deliveries(id)` | `webhooks deliveries <id>` | `GET /webhooks/{id}/deliveries` |
 | `jobs.get(id)`, `jobs.wait(id)` | `jobs get <id>`, `jobs wait <id>` | `GET /jobs/{id}` |
+| `jobs.cancel(id)` | | `POST /jobs/{id}/cancel` |
+| `today.briefing({ brand, since })` | | `GET /briefing` |
+| `today.waiting({ brand })` | | `GET /waiting` |
+| `today.approve(id, body)` | | `POST /items/{id}/approve` |
+| `today.week({ brand, start })` | | `GET /week` |
+| `inbox.today({ brand_id })` | | `GET /inbox` |
+| `inbox.get(id)` | | `GET /inbox/{id}` |
+| `inbox.draft(id, body)` | | `POST /inbox/{id}/draft` |
+| `inbox.approve(id, body)` | | `POST /inbox/{id}/approve` |
+| `photos.add(body)` | | `POST /photos` |
 | `verifyWebhook(body, header, secret)`, `verifyJobCallback(body, header, secret)` | `webhooks verify` | offline |
 
 Request and response types are exported by name (`WritePostRequest`, `WritePostResponse`, `Post`,

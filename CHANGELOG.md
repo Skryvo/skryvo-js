@@ -5,6 +5,8 @@
 - Removed the email, product listing and ad copy actions: Skryvo no longer writes them.
 - `emails`, `listings` and `ads` are gone from the SDK and the `skryvo` command, with their types; `content.find`
   finds articles and posts.
+- New: `today` (briefing, what waits for a yes, approve, a brand's week), `inbox` (read, draft and send replies),
+  `photos.add` and `jobs.cancel`.
 
 ## 0.1.2
 

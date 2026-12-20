@@ -9,10 +9,20 @@ export interface AddBrandRequest {
   website: string;
 }
 
+export interface AddPhotoRequest {
+  brand?: string | null;
+  url?: string | null;
+  data?: string | null;
+}
+
 export interface AddVideoRequest {
   name: string;
   size: number;
   mime?: string;
+}
+
+export interface ApproveRequest {
+  brand?: string | null;
 }
 
 export interface ArticleAnswer {
@@ -73,6 +83,16 @@ export interface ImproveArticleRequest {
   goal?: "seo" | "geo_citations" | "accuracy";
 }
 
+export interface InboxApproveRequest {
+  brand_id?: string | null;
+}
+
+export interface InboxDraftRequest {
+  brand_id?: string | null;
+  /** The person's words; empty asks Skryvo to write one */
+  text?: string | null;
+}
+
 export interface LookChangeRequest {
   change: "design" | "closer" | "bolder" | "calmer" | "photo" | "keep";
   brand_id?: string | null;
@@ -81,7 +101,7 @@ export interface LookChangeRequest {
 export interface NewWebhookRequest {
   /** An https:// address */
   url: string;
-  events: Array<"post.published" | "post.failed" | "article.ready" | "article.failed" | "results.ready">;
+  events: Array<"post.published" | "post.failed" | "article.ready" | "article.failed" | "results.ready" | "lead.created" | "channel.disconnected" | "approval.waiting" | "inbox.needs_person" | "post.taking_off">;
 }
 
 export interface PictureRequest {
@@ -176,6 +196,8 @@ export interface TikTokPostSettings {
   allow_stitch?: boolean;
   your_brand?: boolean;
   branded_content?: boolean;
+  /** The title the person typed; none means the post's own words, as the panel prefills it. TikTok takes 90 characters on a photo post and 2,200 on a video */
+  title?: string | null;
 }
 
 export interface WriteArticleRequest {
@@ -207,6 +229,8 @@ export interface WritePostRequest {
   pictures?: boolean | null;
   /** The person approved the summary of what was assumed */
   confirmed?: boolean;
+  /** The photo_id of one of the brand's own photos, such as one just added with POST /photos: the picture of every post instead of a designed one */
+  photo?: string | null;
   /** An https address on the public internet: the call answers 202 with a job at once, and its answer is posted there, signed, when it is ready */
   callback_url?: string | null;
 }
@@ -395,21 +419,23 @@ export interface Difference {
   brand_default?: unknown;
 }
 
+export interface DraftPicture {
+  platform: string;
+  image_url: string;
+  /** Absent for the brand's own photo */
+  width?: number | null;
+  /** Absent for the brand's own photo */
+  height?: number | null;
+}
+
 export interface DraftPost {
   platform: string;
   text?: string | null;
   hashtags?: string[] | null;
   link?: string | null;
   error?: string | null;
-  picture?: Picture | null;
+  picture?: DraftPicture | null;
   picture_error?: string | null;
-}
-
-export interface Picture {
-  platform: string;
-  image_url: string;
-  width: number;
-  height: number;
 }
 
 export interface PostCost {
@@ -455,6 +481,13 @@ export interface JobAccepted {
   poll_url: string;
 }
 
+export interface Picture {
+  platform: string;
+  image_url: string;
+  width: number;
+  height: number;
+}
+
 export interface Pictures {
   brand_id: string;
   headline: string;
@@ -477,22 +510,44 @@ export interface ChannelTotals {
   posts: number;
   measured: number;
   unmeasured: number;
-  reach: number;
-  engagements: number;
-  clicks: number;
+  /** Null when no post's platform gave this number; never a zero */
+  reach?: number | null;
+  /** Null when no post's platform gave this number; never a zero */
+  engagements?: number | null;
+  /** Null when no post's platform gave this number; never a zero */
+  clicks?: number | null;
   rate?: number | null;
   platform: string;
+  /** Who gave the numbers: the platform, or search_console */
+  source: string;
   access: string;
+  /** When the newest of these readings was taken */
+  asOf?: string | null;
 }
 
 export interface Finding {
+  /** hook, length, timing, channel or search */
   kind: string;
+  /** The finding as a sentence in the account's language */
   text: string;
   lift?: number | null;
+  /** The posts and days behind it, in the account's language */
   sample: string;
+  /** Posts with the pattern (articles, for search) */
+  posts: number;
+  /** Posts without it, compared against */
+  others?: number | null;
+  days: number;
   postIds: string[];
   action: FindingAction;
+  /** hook: question or statement */
+  opener?: string | null;
+  /** length: under or over chars */
+  side?: string | null;
+  chars?: number | null;
+  /** timing: 0 is Monday */
   weekday?: number | null;
+  /** timing: early_morning, morning, afternoon or evening */
   band?: string | null;
   platform?: string | null;
 }
@@ -511,6 +566,10 @@ export interface TopPost {
   generationId?: string | null;
   publishedAt: string;
   access: string;
+  /** Who gave the numbers: the platform, or search_console */
+  source: string;
+  /** Which reading the numbers are: 1h, 24h, 7d, 30d, 60d or 90d */
+  milestone?: string | null;
   reach?: number | null;
   reachKind?: string | null;
   engagements?: number | null;
@@ -529,9 +588,12 @@ export interface Totals {
   posts: number;
   measured: number;
   unmeasured: number;
-  reach: number;
-  engagements: number;
-  clicks: number;
+  /** Null when no post's platform gave this number; never a zero */
+  reach?: number | null;
+  /** Null when no post's platform gave this number; never a zero */
+  engagements?: number | null;
+  /** Null when no post's platform gave this number; never a zero */
+  clicks?: number | null;
   rate?: number | null;
 }
 
@@ -543,6 +605,9 @@ export interface Visits {
 
 export interface Results {
   days: number;
+  start: string;
+  end: string;
+  /** When the newest of these readings was taken */
   as_of?: string | null;
   totals: Totals;
   previous_totals: Totals;
@@ -550,6 +615,18 @@ export interface Results {
   best_times: BestTime[];
   findings: Finding[];
   top_posts: TopPost[];
+}
+
+/** A post's or reply's approval: who asked, and who said yes or no, as whom and where. */
+export interface Approval {
+  state: "pending" | "approved" | "declined" | "expired";
+  /** Who asked: a teammate, the person's assistant, or a brand rule */
+  asked_as: "person" | "assistant" | "rule";
+  /** assistant: under the brand's standing yes, set by the person in Skryvo */
+  decided_as?: "person" | "assistant" | "client" | "rule" | null;
+  where?: "app" | "link" | "chat" | "question" | "standing" | null;
+  decided_by?: string | null;
+  note?: string | null;
 }
 
 export interface Post {
@@ -560,8 +637,9 @@ export interface Post {
   time?: string | null;
   status?: "draft" | "scheduled" | "needs_account" | "going_out" | "posted" | "didnt_post" | null;
   reason?: string | null;
+  /** Waits for a person's yes on exactly this text, picture, account and time */
   awaiting_approval: boolean;
-  reviewer_approval?: string | null;
+  approval?: Approval | null;
   auto_publish?: boolean | null;
   text?: string | null;
   topic?: string | null;
@@ -573,6 +651,244 @@ export interface Post {
 
 export interface Posts {
   posts: Post[];
+}
+
+export interface InboxBrand {
+  id: string;
+  name: string;
+  needs_you: number;
+  needs_a_person: number;
+  overdue: number;
+  you_approve: boolean;
+  items: InboxEntry[];
+}
+
+export interface InboxEntry {
+  id: string;
+  /** Empty for an account every brand shares */
+  brand_id: string;
+  /** The account it was written to */
+  account?: string;
+  platform: string;
+  kind: "comment" | "mention" | "review" | "message";
+  /** The watch term that found this public post; it was not written to the brand, and only the person approves a reply to it */
+  found_by?: string | null;
+  category?: "buying" | "complaint" | "question" | "praise" | "spam" | null;
+  /** Money, a legal matter or a complaint: only the person approves */
+  needs_person: boolean;
+  why_a_person?: "money" | "legal" | "complaint" | null;
+  author: InboxPerson;
+  text: string;
+  rating?: number | null;
+  post: InboxPostRef;
+  url?: string | null;
+  received_at?: string | null;
+  due_at?: string | null;
+  overdue: boolean;
+  status: "new" | "drafted" | "approved" | "sent" | "done" | "ignored";
+  draft?: string | null;
+  draft_by?: string | null;
+  /** False where the reply is made on the platform itself */
+  sends_from_skryvo: boolean;
+  assignee?: string | null;
+  approval?: Approval | null;
+}
+
+export interface InboxPerson {
+  name: string;
+  handle: string;
+  url: string;
+}
+
+export interface InboxPostRef {
+  title: string;
+  url: string;
+}
+
+export interface InboxToday {
+  brands: InboxBrand[];
+  next: string;
+}
+
+export interface InboxRead {
+  item: InboxEntry;
+  thread: InboxEntry[];
+}
+
+export interface InboxDrafted {
+  item: InboxEntry;
+  next: string;
+}
+
+export interface InboxSent {
+  item: InboxEntry;
+  sent: boolean;
+  /** The person approves it themselves: in Skryvo or from the link they were sent */
+  waits_for_yes: boolean;
+  /** Why it didn't go: reconnect, refused, unreachable, waiting, gone or failed */
+  error?: string | null;
+}
+
+export interface BriefingBrand {
+  id: string;
+  name?: string | null;
+  went_live: number;
+  live: BriefingPost[];
+  taking_off: TakingOff[];
+  needs_you: NeedsYou;
+  failed: FailedPost[];
+  channels_to_fix: ChannelFix[];
+}
+
+export interface BriefingPost {
+  id: string;
+  platform?: string | null;
+  text: string;
+  url?: string | null;
+  at?: string | null;
+}
+
+export interface ChannelFix {
+  id: string;
+  platform: string;
+  name: string;
+  brand_ids: string[];
+  reason: string;
+  /** Where the person reconnects it in Skryvo */
+  fix_url: string;
+}
+
+export interface FailedPost {
+  id: string;
+  platform?: string | null;
+  text: string;
+  url?: string | null;
+  at?: string | null;
+  reason?: string | null;
+}
+
+export interface NeedsYou {
+  /** Posts and replies waiting for this person's yes */
+  approvals: number;
+  /** Messages that need an answer */
+  inbox: number;
+  inbox_overdue: number;
+  /** Of those, public posts listening found that mention the brand's watch terms */
+  found_by_listening?: number;
+  /** Posts that didn't go out in the last week */
+  failed: number;
+}
+
+export interface TakingOff {
+  id: string;
+  platform?: string | null;
+  text: string;
+  url?: string | null;
+  at?: string | null;
+  /** Engagements against the account's usual: its median on that platform */
+  times_usual?: number | null;
+}
+
+export interface BriefingAnswer {
+  /** One or two sentences to read aloud, in the person's language */
+  say: string;
+  since: string;
+  brands: BriefingBrand[];
+  left: Allowance;
+}
+
+export interface WaitingItem {
+  /** message: someone wrote to the brand and no reply is written yet */
+  kind: "post" | "reply" | "message";
+  id: string;
+  /** Empty for a message to an account every brand shares */
+  brand_id: string;
+  brand?: string | null;
+  /** The account a message was written to */
+  account?: string | null;
+  platform?: string | null;
+  /** What would go out: the post, or the reply */
+  text?: string | null;
+  picture_url?: string | null;
+  date?: string | null;
+  time?: string | null;
+  asked_by?: string | null;
+  asked_as: "person" | "assistant" | "rule";
+  /** Money, a legal matter or a complaint: the person approves it in Skryvo */
+  needs_person: boolean;
+  /** What a reply answers */
+  message?: WaitingMessage | null;
+  /** The watch term that found the public post a reply answers */
+  found_by?: string | null;
+  open_in_skryvo: string;
+}
+
+export interface WaitingMessage {
+  author: string;
+  text: string;
+}
+
+export interface WaitingAnswer {
+  /** One or two sentences to read aloud, in the person's language */
+  say: string;
+  count: number;
+  /** Posts and replies of those waiting for the person's yes */
+  for_yes: number;
+  items: WaitingItem[];
+  /** With item_id: everything else written under the same post */
+  thread?: InboxEntry[] | null;
+}
+
+export interface WeekDay {
+  date: string;
+  /** The day as the person reads it, in their language */
+  label: string;
+  posts: WeekPost[];
+}
+
+export interface WeekPost {
+  id: string;
+  time?: string | null;
+  platform?: string | null;
+  platform_name: string;
+  brand: string;
+  text: string;
+  picture_url?: string | null;
+  /** waiting: for the person's own yes */
+  state: "waiting" | "scheduled" | "going_out" | "posted" | "didnt_post" | "needs_account" | "draft";
+}
+
+export interface WeekAnswer {
+  /** One or two sentences to read aloud, in the person's language */
+  say: string;
+  start: string;
+  end: string;
+  brands: string[];
+  days: WeekDay[];
+  count: number;
+  waiting: number;
+  open_in_skryvo: string;
+}
+
+export interface PhotoAnswer {
+  /** One or two sentences to read aloud, in the person's language */
+  say: string;
+  /** Builds a post around this photo */
+  photo_id: string;
+  url: string;
+  brand_id: string;
+  brand: string;
+  open_in_skryvo: string;
+}
+
+export interface ApproveAnswer {
+  /** One or two sentences to read aloud, in the person's language */
+  say: string;
+  kind: "post" | "reply";
+  post?: Post | null;
+  reply?: InboxSent | null;
+  /** The person's own answer when their assistant's app asked them */
+  asked?: "approved" | "declined" | null;
 }
 
 export interface Platform {
@@ -726,23 +1042,6 @@ export interface ArticlePlan {
   expires_at: string;
 }
 
-export interface JobError {
-  /** The HTTP status the call would have answered */
-  status: number;
-  detail: string;
-}
-
-export interface Job {
-  job_id: string;
-  kind: "drafts" | "pictures" | "article_plan";
-  status: "running" | "done" | "failed";
-  /** The route's own answer, once done */
-  answer?: PostsToConfirm | PostsWritten | Pictures | ArticlePlan | null;
-  error?: JobError | null;
-  started_at?: string | null;
-  finished_at?: string | null;
-}
-
 export interface ArticleDone {
   article_id: string;
   status: "done";
@@ -754,6 +1053,95 @@ export interface ArticleDone {
   complete: boolean;
   claims: Claims;
   open_in_skryvo: string;
+}
+
+export interface ArticleImported {
+  article_id: string;
+  status: "done";
+  title: string;
+  receipt: Receipt;
+  left_out: Record<string, number>;
+}
+
+export interface ArticleImproved {
+  article_id: string;
+  goal: "seo" | "geo_citations" | "accuracy";
+  score_before?: number | null;
+  score_after?: number | null;
+  changes: string[];
+  remaining_issues: string[];
+  saved_as_version?: number | null;
+  charged: boolean;
+  open_in_skryvo: string;
+}
+
+export interface Claim {
+  claim: string;
+  verdict: string;
+  why: string;
+  sources: string[];
+}
+
+export interface Claims {
+  checked: number;
+  verified: number;
+  by_verdict: Record<string, number>;
+  items: Claim[];
+}
+
+export interface Created {
+  status: "written";
+  brand_id?: string | null;
+  generation_id?: string | null;
+  posts: CreatedLine[];
+  /** One calendar post per channel named, held for a yes */
+  placed: Post[];
+  open_in_skryvo?: string | null;
+}
+
+export interface CreatedLine {
+  platform: string;
+  text?: string | null;
+  picture_url?: string | null;
+  error?: string | null;
+}
+
+export interface JobError {
+  /** The HTTP status the call would have answered */
+  status: number;
+  detail: string;
+}
+
+export interface PictureMade {
+  brand_id: string;
+  headline: string;
+  pictures: Picture[];
+  credits_used: number;
+  /** Null when the plan has no limit */
+  credits_left?: number | null;
+  draft_id: string;
+  open_in_skryvo: string;
+}
+
+export interface Receipt {
+  headings: number;
+  pictures: number;
+  tables: number;
+  links: number;
+  words: number;
+}
+
+export interface Job {
+  job_id: string;
+  kind: "drafts" | "pictures" | "article_plan" | "calendar_plan" | "import" | "improve" | "article";
+  status: "running" | "done" | "failed" | "cancelled";
+  /** Where the work is, while it runs */
+  stage?: string | null;
+  /** The route's own answer, once done */
+  answer?: PostsToConfirm | PostsWritten | Created | Pictures | PictureMade | ArticlePlan | GeneratedPlanResponse | ArticleImported | ArticleImproved | ArticleDone | null;
+  error?: JobError | null;
+  started_at?: string | null;
+  finished_at?: string | null;
 }
 
 export interface ArticleFailed {
@@ -781,20 +1169,6 @@ export interface ChosenSetting {
   value?: unknown;
 }
 
-export interface Claim {
-  claim: string;
-  verdict: string;
-  why: string;
-  sources: string[];
-}
-
-export interface Claims {
-  checked: number;
-  verified: number;
-  by_verdict: Record<string, number>;
-  items: Claim[];
-}
-
 export interface BlogDraft {
   status: "draft";
   channel_id: string;
@@ -818,18 +1192,6 @@ export interface ArticleSeo {
   improvements: string[];
   next_improvement_free: boolean;
   left: Allowance;
-}
-
-export interface ArticleImproved {
-  article_id: string;
-  goal: "seo" | "geo_citations" | "accuracy";
-  score_before?: number | null;
-  score_after?: number | null;
-  changes: string[];
-  remaining_issues: string[];
-  saved_as_version?: number | null;
-  charged: boolean;
-  open_in_skryvo: string;
 }
 
 export interface Place {
@@ -857,22 +1219,6 @@ export interface ArticleResults {
   title: string;
   places: Place[];
   open_in_skryvo: string;
-}
-
-export interface Receipt {
-  headings: number;
-  pictures: number;
-  tables: number;
-  links: number;
-  words: number;
-}
-
-export interface ArticleImported {
-  article_id: string;
-  status: "done";
-  title: string;
-  receipt: Receipt;
-  left_out: Record<string, number>;
 }
 
 export interface RepurposedPost {
@@ -1028,6 +1374,120 @@ export interface ResultsReadyEvent {
   data: ResultsData;
 }
 
+export interface LeadData {
+  id: string;
+  brand_id: string;
+  brand: string;
+  item_id: string;
+  platform: string;
+  kind: string;
+  author_name: string;
+  author_handle: string;
+  author_url: string;
+  text: string;
+  post_title: string;
+  post_url: string;
+  url: string;
+  received_at?: string | null;
+  marked_at?: string | null;
+  marked_by: string;
+}
+
+export interface LeadCreatedEvent {
+  /** The event's id, the same on every endpoint and retry */
+  id: string;
+  created: string;
+  test: boolean;
+  type: "lead.created";
+  data: LeadData;
+}
+
+export interface ChannelEvent {
+  /** One sentence to read aloud, in the account's language */
+  say: string;
+  channel_id: string;
+  platform: string;
+  name: string;
+  reason: "ended" | "ending";
+  /** Days until access ends, when ending */
+  days_left?: number | null;
+  fix_url: string;
+}
+
+export interface ChannelDisconnectedEvent {
+  /** The event's id, the same on every endpoint and retry */
+  id: string;
+  created: string;
+  test: boolean;
+  type: "channel.disconnected";
+  data: ChannelEvent;
+}
+
+export interface ApprovalEvent {
+  /** One sentence to read aloud, in the account's language */
+  say: string;
+  kind: "post" | "reply";
+  /** The post or inbox item; approve and change take it */
+  item_id: string;
+  brand_id?: string | null;
+  brand: string;
+  platform: string;
+  by_assistant: boolean;
+  /** Who this yes waits for */
+  for_user_ids: string[];
+  open_in_skryvo: string;
+}
+
+export interface ApprovalWaitingEvent {
+  /** The event's id, the same on every endpoint and retry */
+  id: string;
+  created: string;
+  test: boolean;
+  type: "approval.waiting";
+  data: ApprovalEvent;
+}
+
+export interface InboxEvent {
+  /** One sentence to read aloud, in the account's language */
+  say: string;
+  item_id: string;
+  brand_id: string;
+  brand: string;
+  platform: string;
+  kind: "buying" | "complaint" | "money" | "legal";
+  open_in_skryvo: string;
+}
+
+export interface InboxNeeds_PersonEvent {
+  /** The event's id, the same on every endpoint and retry */
+  id: string;
+  created: string;
+  test: boolean;
+  type: "inbox.needs_person";
+  data: InboxEvent;
+}
+
+export interface TakingOffEvent {
+  /** One sentence to read aloud, in the account's language */
+  say: string;
+  post_id: string;
+  brand_id?: string | null;
+  brand: string;
+  platform: string;
+  /** Engagement against the brand's usual on this platform */
+  times_usual: number;
+  url: string;
+}
+
+export interface PostTaking_OffEvent {
+  /** The event's id, the same on every endpoint and retry */
+  id: string;
+  created: string;
+  test: boolean;
+  type: "post.taking_off";
+  data: TakingOffEvent;
+}
+
 export interface JobDoneEvent {
   /** The event's id, the same on every endpoint and retry */
   id: string;
@@ -1043,6 +1503,15 @@ export interface JobFailedEvent {
   created: string;
   test: boolean;
   type: "job.failed";
+  data: Job;
+}
+
+export interface JobCancelledEvent {
+  /** The event's id, the same on every endpoint and retry */
+  id: string;
+  created: string;
+  test: boolean;
+  type: "job.cancelled";
   data: Job;
 }
 
@@ -1085,6 +1554,33 @@ export type ChangePostResponse = Post;
 /** Approve or send back a team post */
 export type ReviewPostResponse = Post;
 
+/** What needs the person today */
+export type InboxTodayResponse = InboxToday;
+
+/** Read an inbox item with its thread */
+export type InboxItemResponse = InboxRead;
+
+/** Write or change a reply */
+export type InboxDraftResponse = InboxDrafted;
+
+/** Send an approved reply */
+export type InboxApproveResponse = InboxSent;
+
+/** What happened and what needs the person */
+export type BriefingResponse = BriefingAnswer;
+
+/** Everything waiting for the person's yes */
+export type WaitingForMeResponse = WaitingAnswer;
+
+/** A brand's week, day by day */
+export type WeekResponse = WeekAnswer;
+
+/** Add a photo to a brand's library */
+export type AddPhotoResponse = PhotoAnswer;
+
+/** Approve a post or a reply */
+export type ApproveResponse = ApproveAnswer;
+
 /** List every channel Skryvo offers */
 export type PlatformsResponse = Platforms;
 
@@ -1111,6 +1607,9 @@ export type PlanArticleResponse = ArticlePlan | JobAccepted;
 
 /** Read a job */
 export type JobStatusResponse = Job;
+
+/** Cancel a job */
+export type CancelJobResponse = Job;
 
 /** Write a planned article */
 export type WriteArticleResponse = ArticleStarted | ArticleWriting | ArticleFailed | ArticleDone;
@@ -1155,4 +1654,4 @@ export type TestWebhookResponse = Deliveries;
 export type WebhookDeliveriesResponse = Deliveries;
 
 /** One webhook delivery's body; `type` tells which. */
-export type WebhookEvent = PostPublishedEvent | PostFailedEvent | ArticleReadyEvent | ArticleFailedEvent | ResultsReadyEvent | JobDoneEvent | JobFailedEvent;
+export type WebhookEvent = PostPublishedEvent | PostFailedEvent | ArticleReadyEvent | ArticleFailedEvent | ResultsReadyEvent | LeadCreatedEvent | ChannelDisconnectedEvent | ApprovalWaitingEvent | InboxNeeds_PersonEvent | PostTaking_OffEvent | JobDoneEvent | JobFailedEvent | JobCancelledEvent;

@@ -66,6 +66,16 @@ test("every operation in the spec has a method", async () => {
   await skryvo.webhooks.test(id);
   await skryvo.webhooks.deliveries(id);
   await skryvo.jobs.get(id);
+  await skryvo.jobs.cancel(id);
+  await skryvo.today.briefing();
+  await skryvo.today.waiting();
+  await skryvo.today.approve(id);
+  await skryvo.today.week();
+  await skryvo.inbox.today();
+  await skryvo.inbox.get(id);
+  await skryvo.inbox.draft(id);
+  await skryvo.inbox.approve(id);
+  await skryvo.photos.add({ url: "https://example.com/shop-front.jpg" });
 
   const called = new Set(
     calls.map((c) => `${c.method} ${c.path.slice("/api/v1/agent".length).replace(/x1|pl_1/g, "{}")}`),

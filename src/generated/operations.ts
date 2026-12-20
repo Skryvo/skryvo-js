@@ -20,6 +20,15 @@ export const OPERATIONS = [
     "response": "AddBrandResponse"
   },
   {
+    "id": "add_photo",
+    "method": "POST",
+    "path": "/photos",
+    "summary": "Add a photo to a brand's library",
+    "body": "AddPhotoRequest",
+    "query": [],
+    "response": "AddPhotoResponse"
+  },
+  {
     "id": "add_video",
     "method": "POST",
     "path": "/videos",
@@ -27,6 +36,15 @@ export const OPERATIONS = [
     "body": "AddVideoRequest",
     "query": [],
     "response": "AddVideoResponse"
+  },
+  {
+    "id": "approve",
+    "method": "POST",
+    "path": "/items/{item_id}/approve",
+    "summary": "Approve a post or a reply",
+    "body": "ApproveRequest",
+    "query": [],
+    "response": "ApproveResponse"
   },
   {
     "id": "article_results",
@@ -72,6 +90,28 @@ export const OPERATIONS = [
     "body": null,
     "query": [],
     "response": "BrandsResponse"
+  },
+  {
+    "id": "briefing",
+    "method": "GET",
+    "path": "/briefing",
+    "summary": "What happened and what needs the person",
+    "body": null,
+    "query": [
+      "brand",
+      "since",
+      "detail"
+    ],
+    "response": "BriefingResponse"
+  },
+  {
+    "id": "cancel_job",
+    "method": "POST",
+    "path": "/jobs/{job_id}/cancel",
+    "summary": "Cancel a job",
+    "body": null,
+    "query": [],
+    "response": "CancelJobResponse"
   },
   {
     "id": "cancel_post",
@@ -185,6 +225,46 @@ export const OPERATIONS = [
     "body": "ImproveArticleRequest",
     "query": [],
     "response": "ImproveArticleResponse"
+  },
+  {
+    "id": "inbox_approve",
+    "method": "POST",
+    "path": "/inbox/{item_id}/approve",
+    "summary": "Send an approved reply",
+    "body": "InboxApproveRequest",
+    "query": [],
+    "response": "InboxApproveResponse"
+  },
+  {
+    "id": "inbox_draft",
+    "method": "POST",
+    "path": "/inbox/{item_id}/draft",
+    "summary": "Write or change a reply",
+    "body": "InboxDraftRequest",
+    "query": [],
+    "response": "InboxDraftResponse"
+  },
+  {
+    "id": "inbox_item",
+    "method": "GET",
+    "path": "/inbox/{item_id}",
+    "summary": "Read an inbox item with its thread",
+    "body": null,
+    "query": [
+      "brand_id"
+    ],
+    "response": "InboxItemResponse"
+  },
+  {
+    "id": "inbox_today",
+    "method": "GET",
+    "path": "/inbox",
+    "summary": "What needs the person today",
+    "body": null,
+    "query": [
+      "brand_id"
+    ],
+    "response": "InboxTodayResponse"
   },
   {
     "id": "job_status",
@@ -327,6 +407,19 @@ export const OPERATIONS = [
     "response": "VideosResponse"
   },
   {
+    "id": "waiting_for_me",
+    "method": "GET",
+    "path": "/waiting",
+    "summary": "Everything waiting for the person's yes",
+    "body": null,
+    "query": [
+      "brand",
+      "detail",
+      "item_id"
+    ],
+    "response": "WaitingForMeResponse"
+  },
+  {
     "id": "webhook_deliveries",
     "method": "GET",
     "path": "/webhooks/{webhook_id}/deliveries",
@@ -334,6 +427,18 @@ export const OPERATIONS = [
     "body": null,
     "query": [],
     "response": "WebhookDeliveriesResponse"
+  },
+  {
+    "id": "week",
+    "method": "GET",
+    "path": "/week",
+    "summary": "A brand's week, day by day",
+    "body": null,
+    "query": [
+      "brand",
+      "start"
+    ],
+    "response": "WeekResponse"
   },
   {
     "id": "write_article",
@@ -355,4 +460,4 @@ export const OPERATIONS = [
   }
 ] as const;
 
-export const WEBHOOK_EVENTS = ["post.published","post.failed","article.ready","article.failed","results.ready"] as const;
+export const WEBHOOK_EVENTS = ["post.published","post.failed","article.ready","article.failed","results.ready","lead.created","channel.disconnected","approval.waiting","inbox.needs_person","post.taking_off"] as const;

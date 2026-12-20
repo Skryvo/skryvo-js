@@ -46,6 +46,9 @@ export class Skryvo {
   readonly results: Results;
   readonly webhooks: Webhooks;
   readonly jobs: Jobs;
+  readonly today: Today;
+  readonly inbox: Inbox;
+  readonly photos: Photos;
 
   readonly #apiKey: string;
   readonly #timeoutMs: number;
@@ -78,6 +81,9 @@ export class Skryvo {
     this.results = new Results(this);
     this.webhooks = new Webhooks(this);
     this.jobs = new Jobs(this);
+    this.today = new Today(this);
+    this.inbox = new Inbox(this);
+    this.photos = new Photos(this);
   }
 
   /** Any agent route, for one this version doesn't name yet: `request("GET", "/me")`. */
@@ -381,6 +387,10 @@ export class Jobs extends Group {
   get(jobId: string) {
     return this.read<S.Job>(`/jobs/${seg(jobId)}`);
   }
+  /** Stops a job that is still running. */
+  cancel(jobId: string) {
+    return this.send<S.Job>(`/jobs/${seg(jobId)}/cancel`);
+  }
   /** Checks the job, 2 s apart and doubling to 30 s, until it is done or failed. */
   async wait(jobId: string, options: JobWaitOptions = {}): Promise<S.Job> {
     let interval = options.intervalMs ?? 2_000;
@@ -396,5 +406,50 @@ export class Jobs extends Group {
       await sleep(interval);
       interval = Math.min(interval * 2, most);
     }
+  }
+}
+
+export class Today extends Group {
+  /** What went live and what needs the person, since the last briefing or `since`. */
+  briefing(query: { brand?: string; since?: string; detail?: boolean } = {}) {
+    return this.read<S.BriefingAnswer>("/briefing", query);
+  }
+  /** Every post and reply waiting for the person's yes. */
+  waiting(query: { brand?: string; detail?: boolean; item_id?: string } = {}) {
+    return this.read<S.WaitingAnswer>("/waiting", query);
+  }
+  /** Approves a waiting post or reply; only after the person says yes to these exact words. */
+  approve(itemId: string, body: S.ApproveRequest = {}) {
+    return this.send<S.ApproveAnswer>(`/items/${seg(itemId)}/approve`, body);
+  }
+  /** One brand's week, day by day. */
+  week(query: { brand?: string; start?: string } = {}) {
+    return this.read<S.WeekAnswer>("/week", query);
+  }
+}
+
+export class Inbox extends Group {
+  /** Comments, mentions and reviews that need the person today. */
+  today(query: { brand_id?: string } = {}) {
+    return this.read<S.InboxToday>("/inbox", query);
+  }
+  /** One item with its thread. */
+  get(itemId: string, query: { brand_id?: string } = {}) {
+    return this.read<S.InboxRead>(`/inbox/${seg(itemId)}`, query);
+  }
+  /** Writes or changes the reply and sends nothing. */
+  draft(itemId: string, body: S.InboxDraftRequest = {}) {
+    return this.send<S.InboxDrafted>(`/inbox/${seg(itemId)}/draft`, body);
+  }
+  /** Sends the reply; only after the person says yes to it. */
+  approve(itemId: string, body: S.InboxApproveRequest = {}) {
+    return this.send<S.InboxSent>(`/inbox/${seg(itemId)}/approve`, body);
+  }
+}
+
+export class Photos extends Group {
+  /** Adds a photo to a brand's library. */
+  add(body: S.AddPhotoRequest) {
+    return this.send<S.PhotoAnswer>("/photos", body);
   }
 }

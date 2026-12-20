@@ -3,7 +3,7 @@
   "info": {
     "title": "Skryvo API",
     "summary": "Write, design and publish posts and articles for a person's brands.",
-    "description": "Skryvo writes, designs and publishes posts and articles for a person's brands. This API\ngives a script, an automation or an AI agent the same account the person uses in the app: their\nbrands, connected channels, plan limits and calendar.\n\n**Authentication.** Send `Authorization: Bearer <token>` on every call. The token is either a\npersonal API key (`sk_skryvo_…`, made in Settings › API & agents, shown once) or an OAuth access\ntoken (`sko_…`) from the sign-in flow described under `oauth`. A key acts in the workspace it was\nmade in.\n\n**Times** are ISO 8601. A time without an offset is read in the calendar's own time zone, and every\npost moves to the calendar's next quarter hour.\n\n**Spending.** Calls that write or design spend the person's monthly generations or picture credits.\nA call that would guess the platforms, pictures or another choice the person did not make returns\n`status: confirm` with each setting, where it came from, the cost and what is left, and writes\nnothing; call again with `confirmed: true` once the person agrees. A cost the balance cannot cover\nis refused before anything is spent.\n\n**Errors.** A refusal is HTTP 422 with `{\"detail\": \"<a sentence to show the person>\"}`; a request\nthat fails validation is 422 with `details` per field. 401 means the key or token no longer works,\n403 that the person's team role does not allow the call, and 429 that it sent more than 60 requests a minute or 1000 an hour with one key or token\n(wait the seconds in `Retry-After`). That is the only rate limit on this API; what a call may\nspend is the plan's monthly allowance, refused with 422 when it runs out.\n\n**Webhooks.** Instead of polling, register an HTTPS endpoint under Webhooks and Skryvo POSTs each\nevent to it, signed with the endpoint's secret.",
+    "description": "Skryvo writes your social posts and fact-checked blog articles in your brand's voice,\ndraws their pictures with the AI image model you pick, and schedules everything to your channels\nand blog. This API gives a script, an automation or an\nAI agent the same account the person uses in the app: their brands, connected channels, plan limits\nand calendar.\n\n**Authentication.** Send `Authorization: Bearer <token>` on every call. The token is either a\npersonal API key (`sk_skryvo_…`, made in Settings › API & agents, shown once) or an OAuth access\ntoken (`sko_…`) from the sign-in flow described under `oauth`. A key acts in the workspace it was\nmade in.\n\n**Times** are ISO 8601. A time without an offset is read in the calendar's own time zone, and every\npost moves to the calendar's next quarter hour.\n\n**Spending.** Calls that write or design spend the person's monthly generations or picture credits.\nA call that would guess the platforms, pictures or another choice the person did not make returns\n`status: confirm` with each setting, where it came from, the cost and what is left, and writes\nnothing; call again with `confirmed: true` once the person agrees. A cost the balance cannot cover\nis refused before anything is spent.\n\n**Errors.** A refusal is HTTP 422 with `{\"detail\": \"<a sentence to show the person>\"}`; a request\nthat fails validation is 422 with `details` per field. 401 means the key or token no longer works,\n403 that the person's team role does not allow the call, and 429 that it sent more than 60 requests a minute or 1000 an hour with one key or token\n(wait the seconds in `Retry-After`). That is the only rate limit on this API; what a call may\nspend is the plan's monthly allowance, refused with 422 when it runs out.\n\n**Webhooks.** Instead of polling, register an HTTPS endpoint under Webhooks and Skryvo POSTs each\nevent to it, signed with the endpoint's secret.",
     "termsOfService": "https://skryvo.ai/terms",
     "contact": {
       "name": "Skryvo support",
@@ -858,7 +858,7 @@
             }
           }
         },
-        "description": "Writes a post about `topic` for up to four platforms in the brand's own voice. Pass only what the person said. When platforms or pictures were left out, the call writes nothing and returns `status: confirm` with every setting, where it came from (`you`, `brand`, `brand profile`, `Skryvo default`), the cost and what is left; call again with the person's final values and `confirmed: true`. One generation for the whole batch, plus picture credits when pictures are on. Nothing is scheduled.\n\nWith `callback_url` the call answers 202 at once with a job; the work runs as it would have, charged and refunded the same way, and its answer (or refusal) is posted to `callback_url` as `job.done` or `job.failed`, signed with the job's `secret` like a webhook and retried the same way. `GET /jobs/{job_id}` reads it meanwhile."
+        "description": "Writes a post about `topic` for up to four platforms in the brand's own voice. Pass only what the person said. When platforms or pictures were left out, the call writes nothing and returns `status: confirm` with every setting, where it came from (`you`, `brand`, `brand profile`, `Skryvo default`), the cost and what is left; call again with the person's final values and `confirmed: true`. `photo` takes the `photo_id` of one of the brand's own photos, such as one just added with `POST /photos`, and makes it every post's picture instead of a designed one, with no picture credits. One generation for the whole batch, plus picture credits when pictures are on. Nothing is scheduled.\n\nWith `callback_url` the call answers 202 at once with a job; the work runs as it would have, charged and refunded the same way, and its answer (or refusal) is posted to `callback_url` as `job.done` or `job.failed`, signed with the job's `secret` like a webhook and retried the same way. `GET /jobs/{job_id}` reads it meanwhile."
       }
     },
     "/api/v1/agent/pictures": {
@@ -1039,6 +1039,8 @@
                 },
                 "example": {
                   "days": 30,
+                  "start": "2026-10-25",
+                  "end": "2026-11-23",
                   "as_of": "2026-11-23T06:00:00+00:00",
                   "totals": {
                     "posts": 24,
@@ -1061,7 +1063,9 @@
                   "channels": [
                     {
                       "platform": "linkedin",
+                      "source": "linkedin",
                       "access": "ok",
+                      "asOf": "2026-11-23T06:00:00+00:00",
                       "posts": 12,
                       "measured": 12,
                       "unmeasured": 0,
@@ -1087,13 +1091,17 @@
                       "text": "Posts that open with a question get 40% more engagement than your other posts.",
                       "lift": 0.4,
                       "sample": "6 posts vs 16 others · 30 days",
+                      "posts": 6,
+                      "others": 16,
+                      "days": 30,
                       "postIds": [
                         "pub_1a2b"
                       ],
                       "action": {
                         "type": "write_like",
                         "hint": "open with a question"
-                      }
+                      },
+                      "opener": "question"
                     }
                   ],
                   "top_posts": []
@@ -1163,7 +1171,7 @@
             }
           }
         },
-        "description": "The last 7, 30 or 90 days of published posts: totals against the period before, reach, engagements and clicks per channel, the best times to post, what stood out and the top ten posts."
+        "description": "The last 7, 30 or 90 days of published posts: totals against the period before, reach, engagements and clicks per channel, the best times to post, what stood out and the top ten posts. Each channel names its source and its newest reading, each post its reading (1h to 90d); a number no platform gave is null, never 0."
       }
     },
     "/api/v1/agent/posts": {
@@ -1210,14 +1218,14 @@
                       "status": "scheduled",
                       "reason": null,
                       "awaiting_approval": false,
-                      "reviewer_approval": null,
+                      "approval": null,
                       "auto_publish": true,
                       "text": "We just opened our new studio in Leeds. Come say hello this Saturday.",
                       "topic": "New studio opening",
                       "written": true,
                       "publish_error": null,
                       "posted_url": null,
-                      "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24"
+                      "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24&post=c1a2b3c4d5"
                     }
                   ]
                 }
@@ -1326,14 +1334,14 @@
                       "status": "scheduled",
                       "reason": null,
                       "awaiting_approval": false,
-                      "reviewer_approval": null,
+                      "approval": null,
                       "auto_publish": true,
                       "text": "We just opened our new studio in Leeds. Come say hello this Saturday.",
                       "topic": "New studio opening",
                       "written": true,
                       "publish_error": null,
                       "posted_url": null,
-                      "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24"
+                      "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24&post=c1a2b3c4d5"
                     }
                   ]
                 }
@@ -1453,14 +1461,14 @@
                   "status": "scheduled",
                   "reason": null,
                   "awaiting_approval": false,
-                  "reviewer_approval": null,
+                  "approval": null,
                   "auto_publish": true,
                   "text": "We just opened our new studio in Leeds. Come say hello this Saturday.",
                   "topic": "New studio opening",
                   "written": true,
                   "publish_error": null,
                   "posted_url": null,
-                  "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24"
+                  "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24&post=c1a2b3c4d5"
                 }
               }
             }
@@ -1664,14 +1672,21 @@
                   "status": "scheduled",
                   "reason": null,
                   "awaiting_approval": false,
-                  "reviewer_approval": "approved",
+                  "approval": {
+                    "state": "approved",
+                    "asked_as": "person",
+                    "decided_as": "assistant",
+                    "where": "standing",
+                    "decided_by": "Amna",
+                    "note": null
+                  },
                   "auto_publish": true,
                   "text": "We just opened our new studio in Leeds. Come say hello this Saturday.",
                   "topic": "New studio opening",
                   "written": true,
                   "publish_error": null,
                   "posted_url": null,
-                  "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24"
+                  "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24&post=c1a2b3c4d5"
                 }
               }
             }
@@ -1738,7 +1753,1294 @@
             }
           }
         },
-        "description": "The person's decision on a team post waiting for approval: `approve: true` lets it go out at its time; `false` sends it back with `note` saying what should change. Only reviewers, admins and owners can decide."
+        "description": "A post waiting for approval: `approve: false` sends it back with `note` saying what should change; `approve: true` approves it when the brand lets the person's assistant publish without asking, and otherwise sends the person a one-tap link to approve it themselves. Only people who decide on the brand can answer."
+      }
+    },
+    "/api/v1/agent/inbox": {
+      "get": {
+        "tags": [
+          "Inbox"
+        ],
+        "summary": "What needs the person today",
+        "operationId": "inbox_today",
+        "parameters": [
+          {
+            "name": "brand_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brand Id"
+            },
+            "description": "One brand; omitted, every brand the person reaches."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What needs the person today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxToday"
+                },
+                "example": {
+                  "brands": [
+                    {
+                      "id": "bv_crumb",
+                      "name": "Crumb Bakery",
+                      "needs_you": 3,
+                      "needs_a_person": 1,
+                      "overdue": 0,
+                      "you_approve": true,
+                      "items": [
+                        {
+                          "id": "instagram_4f1c2a9b8e7d6c5b4a3f2e1d",
+                          "brand_id": "bv_crumb",
+                          "account": "Crumb Bakery",
+                          "platform": "instagram",
+                          "kind": "comment",
+                          "category": "buying",
+                          "needs_person": false,
+                          "why_a_person": null,
+                          "author": {
+                            "name": "Sam Lee",
+                            "handle": "samlee",
+                            "url": ""
+                          },
+                          "text": "How much is the sourdough, and are you open Sunday?",
+                          "rating": null,
+                          "post": {
+                            "title": "Fresh sourdough every morning",
+                            "url": "https://www.instagram.com/p/abc/"
+                          },
+                          "url": null,
+                          "received_at": "2026-12-15T08:12:00+00:00",
+                          "due_at": "2026-12-15T12:12:00+00:00",
+                          "overdue": false,
+                          "status": "drafted",
+                          "draft": "Hi Sam! The sourdough is $8, and we're open Sunday from 8am.",
+                          "draft_by": "Skryvo",
+                          "sends_from_skryvo": true,
+                          "assignee": null
+                        }
+                      ]
+                    }
+                  ],
+                  "next": "Show the person what needs them, most urgent first."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "What people wrote to each brand the person reaches that needs them now, most urgent first: buying questions and complaints, then questions, then praise, spam left out. `needs_person` marks money, legal and complaint threads, which only the person approves, in Skryvo. `brand_id` narrows it to one brand."
+      }
+    },
+    "/api/v1/agent/inbox/{item_id}": {
+      "get": {
+        "tags": [
+          "Inbox"
+        ],
+        "summary": "Read an inbox item with its thread",
+        "operationId": "inbox_item",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "brand_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brand Id"
+            },
+            "description": "The item's brand, from `inbox_today`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read an inbox item with its thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxRead"
+                },
+                "example": {
+                  "item": {
+                    "id": "instagram_4f1c2a9b8e7d6c5b4a3f2e1d",
+                    "brand_id": "bv_crumb",
+                    "account": "Crumb Bakery",
+                    "platform": "instagram",
+                    "kind": "comment",
+                    "category": "buying",
+                    "needs_person": false,
+                    "why_a_person": null,
+                    "author": {
+                      "name": "Sam Lee",
+                      "handle": "samlee",
+                      "url": ""
+                    },
+                    "text": "How much is the sourdough, and are you open Sunday?",
+                    "rating": null,
+                    "post": {
+                      "title": "Fresh sourdough every morning",
+                      "url": "https://www.instagram.com/p/abc/"
+                    },
+                    "url": null,
+                    "received_at": "2026-12-15T08:12:00+00:00",
+                    "due_at": "2026-12-15T12:12:00+00:00",
+                    "overdue": false,
+                    "status": "drafted",
+                    "draft": "Hi Sam! The sourdough is $8, and we're open Sunday from 8am.",
+                    "draft_by": "Skryvo",
+                    "sends_from_skryvo": true,
+                    "assignee": null
+                  },
+                  "thread": []
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "One item and everything else written under the same post, oldest first, each with any reply already sent."
+      }
+    },
+    "/api/v1/agent/inbox/{item_id}/draft": {
+      "post": {
+        "tags": [
+          "Inbox"
+        ],
+        "summary": "Write or change a reply",
+        "operationId": "inbox_draft",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxDraftRequest"
+              },
+              "example": {
+                "brand_id": "bv_crumb"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Write or change a reply",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxDrafted"
+                },
+                "example": {
+                  "item": {
+                    "id": "instagram_4f1c2a9b8e7d6c5b4a3f2e1d",
+                    "brand_id": "bv_crumb",
+                    "account": "Crumb Bakery",
+                    "platform": "instagram",
+                    "kind": "comment",
+                    "category": "buying",
+                    "needs_person": false,
+                    "why_a_person": null,
+                    "author": {
+                      "name": "Sam Lee",
+                      "handle": "samlee",
+                      "url": ""
+                    },
+                    "text": "How much is the sourdough, and are you open Sunday?",
+                    "rating": null,
+                    "post": {
+                      "title": "Fresh sourdough every morning",
+                      "url": "https://www.instagram.com/p/abc/"
+                    },
+                    "url": null,
+                    "received_at": "2026-12-15T08:12:00+00:00",
+                    "due_at": "2026-12-15T12:12:00+00:00",
+                    "overdue": false,
+                    "status": "drafted",
+                    "draft": "Yes! The sourdough is $8 and we open at 8am.",
+                    "draft_by": "Skryvo",
+                    "sends_from_skryvo": true,
+                    "assignee": null
+                  },
+                  "next": "Show the person this reply."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "With `text`, keeps the person's words as the reply; without it, Skryvo writes one in the brand's voice from the post, the thread and the brand's facts, using one of the month's inbox replies. Nothing is sent. On a brand whose replies need approval, an editor's draft waits for a reviewer, who is told."
+      }
+    },
+    "/api/v1/agent/inbox/{item_id}/approve": {
+      "post": {
+        "tags": [
+          "Inbox"
+        ],
+        "summary": "Send an approved reply",
+        "operationId": "inbox_approve",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxApproveRequest"
+              },
+              "example": {
+                "brand_id": "bv_crumb"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Send an approved reply",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxSent"
+                },
+                "example": {
+                  "item": {
+                    "id": "instagram_4f1c2a9b8e7d6c5b4a3f2e1d",
+                    "brand_id": "bv_crumb",
+                    "account": "Crumb Bakery",
+                    "platform": "instagram",
+                    "kind": "comment",
+                    "category": "buying",
+                    "needs_person": false,
+                    "why_a_person": null,
+                    "author": {
+                      "name": "Sam Lee",
+                      "handle": "samlee",
+                      "url": ""
+                    },
+                    "text": "How much is the sourdough, and are you open Sunday?",
+                    "rating": null,
+                    "post": {
+                      "title": "Fresh sourdough every morning",
+                      "url": "https://www.instagram.com/p/abc/"
+                    },
+                    "url": null,
+                    "received_at": "2026-12-15T08:12:00+00:00",
+                    "due_at": "2026-12-15T12:12:00+00:00",
+                    "overdue": false,
+                    "status": "sent",
+                    "draft": "Hi Sam! The sourdough is $8, and we're open Sunday from 8am.",
+                    "draft_by": "Skryvo",
+                    "sends_from_skryvo": true,
+                    "assignee": null
+                  },
+                  "sent": true,
+                  "waits_for_yes": false,
+                  "error": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "Sends the drafted reply publicly on its platform when the brand lets the person's assistant publish without asking (a switch the person sets in Skryvo); otherwise the reply waits for their own yes, `waits_for_yes` is true, and they get a one-tap link. Refused with 403 for `needs_person` items and for team roles that can't approve replies on the brand. A send the platform refuses keeps the item approved with `error`."
+      }
+    },
+    "/api/v1/agent/briefing": {
+      "get": {
+        "tags": [
+          "Today"
+        ],
+        "summary": "What happened and what needs the person",
+        "operationId": "briefing",
+        "parameters": [
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brand"
+            },
+            "description": "One brand, by name or id; omitted, every brand the person reaches."
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            },
+            "description": "ISO 8601; omitted, the last day."
+          },
+          {
+            "name": "detail",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Detail"
+            },
+            "description": "true lists up to 25 of each; false, three."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What happened and what needs the person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefingAnswer"
+                },
+                "example": {
+                  "say": "One post went live since 15 December 2026 at 09:00. Two things need you.",
+                  "since": "2026-12-15T09:00:00+00:00",
+                  "brands": [
+                    {
+                      "id": "bv_crumb",
+                      "name": "Crumb Bakery",
+                      "went_live": 1,
+                      "live": [
+                        {
+                          "id": "c1a2b3c4d5",
+                          "platform": "linkedin",
+                          "text": "We just opened our new studio in Leeds.",
+                          "url": "https://www.linkedin.com/feed/update/urn:li:share:1",
+                          "at": "2026-12-15T09:00:00+00:00"
+                        }
+                      ],
+                      "taking_off": [],
+                      "needs_you": {
+                        "approvals": 1,
+                        "inbox": 1,
+                        "inbox_overdue": 0,
+                        "failed": 0
+                      },
+                      "failed": [],
+                      "channels_to_fix": []
+                    }
+                  ],
+                  "left": {
+                    "generations": 41,
+                    "image_credits": 180,
+                    "resets_at": "2026-12-01T00:00:00+00:00"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "Across every brand the person reaches, or the one `brand` names (by name or id): posts that went live since `since` (ISO 8601; omitted, the last day), posts taking off against the account's usual engagement, what needs the person (posts and replies waiting for their yes, messages to answer, overdue ones, posts that didn't go out), channels to reconnect with the reason and a `fix_url`, and this month's balance. `say` is a sentence to read aloud; `detail=true` lists more of each."
+      }
+    },
+    "/api/v1/agent/waiting": {
+      "get": {
+        "tags": [
+          "Today"
+        ],
+        "summary": "Everything waiting for the person's yes",
+        "operationId": "waiting_for_me",
+        "parameters": [
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brand"
+            },
+            "description": "One brand, by name or id."
+          },
+          {
+            "name": "detail",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Detail"
+            },
+            "description": "true lists up to 25."
+          },
+          {
+            "name": "item_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Item Id"
+            },
+            "description": "One message, with its thread."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Everything waiting for the person's yes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitingAnswer"
+                },
+                "example": {
+                  "say": "One thing is waiting for your yes.",
+                  "count": 1,
+                  "for_yes": 1,
+                  "items": [
+                    {
+                      "kind": "post",
+                      "id": "c1a2b3c4d5",
+                      "brand_id": "bv_crumb",
+                      "brand": "Crumb Bakery",
+                      "platform": "linkedin",
+                      "text": "We just opened our new studio in Leeds.",
+                      "picture_url": null,
+                      "date": "2026-12-20",
+                      "time": "09:00",
+                      "asked_by": "Sam",
+                      "asked_as": "assistant",
+                      "needs_person": false,
+                      "message": null,
+                      "open_in_skryvo": "https://app.skryvo.ai/approvals/c1a2b3c4d5"
+                    }
+                  ],
+                  "thread": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "Posts and replies waiting for the person's own yes, oldest first, then messages still to answer: what each says, its brand, platform and time, who asked (a teammate or the person's assistant), the message a reply answers, and where to approve it in Skryvo. `item_id` returns one message with its thread."
+      }
+    },
+    "/api/v1/agent/week": {
+      "get": {
+        "tags": [
+          "Today"
+        ],
+        "summary": "A brand's week, day by day",
+        "operationId": "week",
+        "parameters": [
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brand"
+            },
+            "description": "One brand, by name or id; omitted, every brand the person reaches."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            },
+            "description": "YYYY-MM-DD; omitted, today."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A brand's week, day by day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeekAnswer"
+                },
+                "example": {
+                  "say": "2 posts are planned for the week from 16 December 2026. One thing is waiting for your yes.",
+                  "start": "2026-12-16",
+                  "end": "2026-12-22",
+                  "brands": [
+                    "Crumb Bakery"
+                  ],
+                  "days": [
+                    {
+                      "date": "2026-12-16",
+                      "label": "Wed, Dec 16",
+                      "posts": [
+                        {
+                          "id": "c1a2b3c4d5",
+                          "time": "09:00",
+                          "platform": "linkedin",
+                          "platform_name": "LinkedIn",
+                          "brand": "Crumb Bakery",
+                          "text": "We just opened our new studio in Leeds.",
+                          "picture_url": null,
+                          "state": "waiting"
+                        }
+                      ]
+                    }
+                  ],
+                  "count": 2,
+                  "waiting": 1,
+                  "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-12-16"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "The posts of the seven days from `start` (omitted, today) for the brand `brand` names, or every brand the person reaches: each day as the person reads it, then each post's time, platform, words, picture and state (waiting for the person's yes, scheduled, going out, posted, didn't post, needs an account, draft)."
+      }
+    },
+    "/api/v1/agent/photos": {
+      "post": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Add a photo to a brand's library",
+        "operationId": "add_photo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPhotoRequest"
+              },
+              "example": {
+                "brand": "Crumb Bakery",
+                "url": "https://example.com/shop-front.jpg"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Add a photo to a brand's library",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAnswer"
+                },
+                "example": {
+                  "say": "The photo is in the library of Crumb Bakery. I can build a post around it.",
+                  "photo_id": "a1b2c3d4e5",
+                  "url": "https://storage.googleapis.com/skryvo/brand_assets/k/bv_crumb/photo_1.jpg",
+                  "brand_id": "bv_crumb",
+                  "brand": "Crumb Bakery",
+                  "open_in_skryvo": "https://app.skryvo.ai/settings/brands?brand=bv_crumb&area=photos"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "One of the person's own photos (JPG, PNG or WebP, up to 5 MB) into the brand's photo library, read and graded as any upload is: `url` a public https address, or `data` its base64 bytes; send one. The `photo_id` it returns builds a post around the photo. Admins and the owner only."
+      }
+    },
+    "/api/v1/agent/items/{item_id}/approve": {
+      "post": {
+        "tags": [
+          "Today"
+        ],
+        "summary": "Approve a post or a reply",
+        "operationId": "approve",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveRequest"
+              },
+              "example": {
+                "brand": "Crumb Bakery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approve a post or a reply",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApproveAnswer"
+                },
+                "example": {
+                  "say": "Approved. It goes out 20 December 2026 at 09:00.",
+                  "kind": "post",
+                  "post": {
+                    "id": "c1a2b3c4d5",
+                    "platform": "linkedin",
+                    "channel_id": "conn_8f2e1a",
+                    "date": "2026-11-24",
+                    "time": "09:00",
+                    "status": "scheduled",
+                    "reason": null,
+                    "awaiting_approval": false,
+                    "approval": {
+                      "state": "approved",
+                      "asked_as": "assistant",
+                      "decided_as": "assistant",
+                      "where": "standing",
+                      "decided_by": "Sam",
+                      "note": null
+                    },
+                    "auto_publish": true,
+                    "text": "We just opened our new studio in Leeds. Come say hello this Saturday.",
+                    "topic": "New studio opening",
+                    "written": true,
+                    "publish_error": null,
+                    "posted_url": null,
+                    "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24&post=c1a2b3c4d5"
+                  },
+                  "reply": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "The yes for one post or reply waiting for approval. Where the person turned on 'my assistant may publish without asking' for the brand in Skryvo, it is approved: a post goes out at its time and a reply is sent. Otherwise it keeps waiting and the person gets a one-tap link by email to approve it themselves. Replies about money, a legal matter or a complaint are always the person's (403), and a TikTok post is always approved by the person in Skryvo, where they see its audience and settings."
       }
     },
     "/api/v1/agent/platforms": {
@@ -2803,7 +4105,110 @@
             }
           }
         },
-        "description": "Where a call made with `callback_url` is: `running`, `done` with the route's own answer, or `failed` with the status and sentence the route would have answered. A job whose process is lost ends failed within about 15 minutes and is not charged."
+        "description": "Where a call made with `callback_url` is: `running` (with its `stage` where the work says one), `done` with the route's own answer, `failed` with the status and sentence the route would have answered, or `cancelled`. A job whose process is lost ends failed within about 15 minutes and is not charged."
+      }
+    },
+    "/api/v1/agent/jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Cancel a job",
+        "operationId": "cancel_job",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancel a job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                },
+                "example": {
+                  "job_id": "job_5e4d3c2b1a09f8e7d6c5b4a3",
+                  "kind": "pictures",
+                  "status": "cancelled",
+                  "answer": null,
+                  "error": null,
+                  "started_at": "2026-11-24T09:00:00+00:00",
+                  "finished_at": "2026-11-24T09:01:12+00:00"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key or token is missing, revoked or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Send a live Skryvo API key as 'Authorization: Bearer sk_skryvo_…'."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role in this team workspace does not allow the call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "detail": "Only an admin or the owner can change a brand's look."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused with a reason to show the person, or a field failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailed"
+                    }
+                  ]
+                },
+                "example": {
+                  "detail": "That time has passed. Pick a time in the future."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sent more than 60 requests a minute or 1000 an hour with one key or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                },
+                "example": {
+                  "error": "rate_limit_exceeded",
+                  "message": "Too many requests. Try again in 20 seconds.",
+                  "retry_after": 20
+                }
+              }
+            }
+          }
+        },
+        "description": "Stops a running job and hands back everything it charged; it ends `cancelled` and its `callback_url` hears `job.cancelled`. A job that already ended is returned as it is."
       }
     },
     "/api/v1/agent/articles": {
@@ -3123,14 +4528,14 @@
                     "status": "scheduled",
                     "reason": null,
                     "awaiting_approval": false,
-                    "reviewer_approval": null,
+                    "approval": null,
                     "auto_publish": true,
                     "text": null,
                     "topic": "Grinder guide",
                     "written": true,
                     "publish_error": null,
                     "posted_url": null,
-                    "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24"
+                    "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24&post=c1a2b3c4d5"
                   }
                 }
               }
@@ -4203,7 +5608,7 @@
             }
           }
         },
-        "description": "Registers an https endpoint on the public internet for one or more events: post.published, post.failed, article.ready, article.failed, results.ready. Returns the endpoint with its signing `secret`, shown this once; store it to verify deliveries. A workspace keeps up to 3 on Hobby, 10 on Pro, 25 on Team, 50 on Agency. An account that can only read, before a trial or after a plan ends, adds none. Each delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row."
+        "description": "Registers an https endpoint on the public internet for one or more events: post.published, post.failed, article.ready, article.failed, results.ready, lead.created, channel.disconnected, approval.waiting, inbox.needs_person, post.taking_off. Returns the endpoint with its signing `secret`, shown this once; store it to verify deliveries. A workspace keeps up to 3 on Hobby, 10 on Pro, 25 on Team, 50 on Agency. An account that can only read, before a trial or after a plan ends, adds none. Each delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row."
       }
     },
     "/api/v1/agent/webhooks/{webhook_id}": {
@@ -4559,6 +5964,48 @@
         ],
         "title": "AddBrandRequest"
       },
+      "AddPhotoRequest": {
+        "properties": {
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 7200000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "title": "AddPhotoRequest"
+      },
       "AddVideoRequest": {
         "properties": {
           "name": {
@@ -4585,6 +6032,24 @@
           "size"
         ],
         "title": "AddVideoRequest"
+      },
+      "ApproveRequest": {
+        "properties": {
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          }
+        },
+        "type": "object",
+        "title": "ApproveRequest"
       },
       "ArticleAnswer": {
         "properties": {
@@ -4920,6 +6385,55 @@
         "type": "object",
         "title": "ImproveArticleRequest"
       },
+      "InboxApproveRequest": {
+        "properties": {
+          "brand_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Id"
+          }
+        },
+        "type": "object",
+        "title": "InboxApproveRequest"
+      },
+      "InboxDraftRequest": {
+        "properties": {
+          "brand_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Id"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text",
+            "description": "The person's words; empty asks Skryvo to write one"
+          }
+        },
+        "type": "object",
+        "title": "InboxDraftRequest"
+      },
       "LookChangeRequest": {
         "properties": {
           "change": {
@@ -4970,11 +6484,16 @@
                 "post.failed",
                 "article.ready",
                 "article.failed",
-                "results.ready"
+                "results.ready",
+                "lead.created",
+                "channel.disconnected",
+                "approval.waiting",
+                "inbox.needs_person",
+                "post.taking_off"
               ]
             },
             "type": "array",
-            "maxItems": 5,
+            "maxItems": 10,
             "minItems": 1,
             "title": "Events"
           }
@@ -4990,7 +6509,7 @@
         "properties": {
           "text": {
             "type": "string",
-            "maxLength": 5000,
+            "maxLength": 70000,
             "minLength": 1,
             "title": "Text"
           },
@@ -5445,7 +6964,7 @@
         "properties": {
           "text": {
             "type": "string",
-            "maxLength": 5000,
+            "maxLength": 70000,
             "title": "Text",
             "description": "Shared words; may be empty when every channel has its own",
             "default": ""
@@ -5613,6 +7132,19 @@
             "type": "boolean",
             "title": "Branded Content",
             "default": false
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "The title the person typed; none means the post's own words, as the panel prefills it. TikTok takes 90 characters on a photo post and 2,200 on a video"
           }
         },
         "type": "object",
@@ -5900,6 +7432,19 @@
             "title": "Confirmed",
             "description": "The person approved the summary of what was assumed",
             "default": false
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo",
+            "description": "The photo_id of one of the brand's own photos, such as one just added with POST /photos: the picture of every post instead of a designed one"
           },
           "callback_url": {
             "anyOf": [
@@ -6959,6 +8504,51 @@
         "title": "Difference",
         "type": "object"
       },
+      "DraftPicture": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "image_url": {
+            "title": "Image Url",
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Absent for the brand's own photo",
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Absent for the brand's own photo",
+            "title": "Height"
+          }
+        },
+        "required": [
+          "platform",
+          "image_url"
+        ],
+        "title": "DraftPicture",
+        "type": "object"
+      },
       "DraftPost": {
         "additionalProperties": false,
         "properties": {
@@ -7020,7 +8610,7 @@
           "picture": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Picture"
+                "$ref": "#/components/schemas/DraftPicture"
               },
               {
                 "type": "null"
@@ -7045,35 +8635,6 @@
           "platform"
         ],
         "title": "DraftPost",
-        "type": "object"
-      },
-      "Picture": {
-        "additionalProperties": false,
-        "properties": {
-          "platform": {
-            "title": "Platform",
-            "type": "string"
-          },
-          "image_url": {
-            "title": "Image Url",
-            "type": "string"
-          },
-          "width": {
-            "title": "Width",
-            "type": "integer"
-          },
-          "height": {
-            "title": "Height",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "platform",
-          "image_url",
-          "width",
-          "height"
-        ],
-        "title": "Picture",
         "type": "object"
       },
       "PostCost": {
@@ -7292,6 +8853,35 @@
         "title": "JobAccepted",
         "type": "object"
       },
+      "Picture": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "image_url": {
+            "title": "Image Url",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "platform",
+          "image_url",
+          "width",
+          "height"
+        ],
+        "title": "Picture",
+        "type": "object"
+      },
       "Pictures": {
         "additionalProperties": false,
         "properties": {
@@ -7392,16 +8982,43 @@
             "type": "integer"
           },
           "reach": {
-            "title": "Reach",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Null when no post's platform gave this number; never a zero",
+            "title": "Reach"
           },
           "engagements": {
-            "title": "Engagements",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Null when no post's platform gave this number; never a zero",
+            "title": "Engagements"
           },
           "clicks": {
-            "title": "Clicks",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Null when no post's platform gave this number; never a zero",
+            "title": "Clicks"
           },
           "rate": {
             "anyOf": [
@@ -7419,19 +9036,35 @@
             "title": "Platform",
             "type": "string"
           },
+          "source": {
+            "description": "Who gave the numbers: the platform, or search_console",
+            "title": "Source",
+            "type": "string"
+          },
           "access": {
             "title": "Access",
             "type": "string"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "When the newest of these readings was taken",
+            "title": "Asof"
           }
         },
         "required": [
           "posts",
           "measured",
           "unmeasured",
-          "reach",
-          "engagements",
-          "clicks",
           "platform",
+          "source",
           "access"
         ],
         "title": "ChannelTotals",
@@ -7441,10 +9074,12 @@
         "additionalProperties": false,
         "properties": {
           "kind": {
+            "description": "hook, length, timing, channel or search",
             "title": "Kind",
             "type": "string"
           },
           "text": {
+            "description": "The finding as a sentence in the account's language",
             "title": "Text",
             "type": "string"
           },
@@ -7461,8 +9096,31 @@
             "title": "Lift"
           },
           "sample": {
+            "description": "The posts and days behind it, in the account's language",
             "title": "Sample",
             "type": "string"
+          },
+          "posts": {
+            "description": "Posts with the pattern (articles, for search)",
+            "title": "Posts",
+            "type": "integer"
+          },
+          "others": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Posts without it, compared against",
+            "title": "Others"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
           },
           "postIds": {
             "items": {
@@ -7474,6 +9132,44 @@
           "action": {
             "$ref": "#/components/schemas/FindingAction"
           },
+          "opener": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "hook: question or statement",
+            "title": "Opener"
+          },
+          "side": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "length: under or over chars",
+            "title": "Side"
+          },
+          "chars": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chars"
+          },
           "weekday": {
             "anyOf": [
               {
@@ -7484,6 +9180,7 @@
               }
             ],
             "default": null,
+            "description": "timing: 0 is Monday",
             "title": "Weekday"
           },
           "band": {
@@ -7496,6 +9193,7 @@
               }
             ],
             "default": null,
+            "description": "timing: early_morning, morning, afternoon or evening",
             "title": "Band"
           },
           "platform": {
@@ -7515,6 +9213,8 @@
           "kind",
           "text",
           "sample",
+          "posts",
+          "days",
           "postIds",
           "action"
         ],
@@ -7605,6 +9305,24 @@
           "access": {
             "title": "Access",
             "type": "string"
+          },
+          "source": {
+            "description": "Who gave the numbers: the platform, or search_console",
+            "title": "Source",
+            "type": "string"
+          },
+          "milestone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Which reading the numbers are: 1h, 24h, 7d, 30d, 60d or 90d",
+            "title": "Milestone"
           },
           "reach": {
             "anyOf": [
@@ -7724,6 +9442,7 @@
           "brandId",
           "publishedAt",
           "access",
+          "source",
           "removed",
           "tagged"
         ],
@@ -7746,16 +9465,43 @@
             "type": "integer"
           },
           "reach": {
-            "title": "Reach",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Null when no post's platform gave this number; never a zero",
+            "title": "Reach"
           },
           "engagements": {
-            "title": "Engagements",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Null when no post's platform gave this number; never a zero",
+            "title": "Engagements"
           },
           "clicks": {
-            "title": "Clicks",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Null when no post's platform gave this number; never a zero",
+            "title": "Clicks"
           },
           "rate": {
             "anyOf": [
@@ -7773,10 +9519,7 @@
         "required": [
           "posts",
           "measured",
-          "unmeasured",
-          "reach",
-          "engagements",
-          "clicks"
+          "unmeasured"
         ],
         "title": "Totals",
         "type": "object"
@@ -7819,6 +9562,14 @@
             "title": "Days",
             "type": "integer"
           },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
           "as_of": {
             "anyOf": [
               {
@@ -7829,6 +9580,7 @@
               }
             ],
             "default": null,
+            "description": "When the newest of these readings was taken",
             "title": "As Of"
           },
           "totals": {
@@ -7868,6 +9620,8 @@
         },
         "required": [
           "days",
+          "start",
+          "end",
           "totals",
           "previous_totals",
           "channels",
@@ -7876,6 +9630,100 @@
           "top_posts"
         ],
         "title": "Results",
+        "type": "object"
+      },
+      "Approval": {
+        "additionalProperties": false,
+        "description": "A post's or reply's approval: who asked, and who said yes or no, as whom and where.",
+        "properties": {
+          "state": {
+            "enum": [
+              "pending",
+              "approved",
+              "declined",
+              "expired"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "asked_as": {
+            "description": "Who asked: a teammate, the person's assistant, or a brand rule",
+            "enum": [
+              "person",
+              "assistant",
+              "rule"
+            ],
+            "title": "Asked As",
+            "type": "string"
+          },
+          "decided_as": {
+            "anyOf": [
+              {
+                "enum": [
+                  "person",
+                  "assistant",
+                  "client",
+                  "rule"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "assistant: under the brand's standing yes, set by the person in Skryvo",
+            "title": "Decided As"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "enum": [
+                  "app",
+                  "link",
+                  "chat",
+                  "question",
+                  "standing"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Where"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decided By"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Note"
+          }
+        },
+        "required": [
+          "state",
+          "asked_as"
+        ],
+        "title": "Approval",
         "type": "object"
       },
       "Post": {
@@ -7966,20 +9814,20 @@
             "title": "Reason"
           },
           "awaiting_approval": {
+            "description": "Waits for a person's yes on exactly this text, picture, account and time",
             "title": "Awaiting Approval",
             "type": "boolean"
           },
-          "reviewer_approval": {
+          "approval": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Approval"
               },
               {
                 "type": "null"
               }
             ],
-            "default": null,
-            "title": "Reviewer Approval"
+            "default": null
           },
           "auto_publish": {
             "anyOf": [
@@ -8081,6 +9929,1305 @@
           "posts"
         ],
         "title": "Posts",
+        "type": "object"
+      },
+      "InboxBrand": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs_you": {
+            "title": "Needs You",
+            "type": "integer"
+          },
+          "needs_a_person": {
+            "title": "Needs A Person",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "you_approve": {
+            "title": "You Approve",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InboxEntry"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "needs_you",
+          "needs_a_person",
+          "overdue",
+          "you_approve",
+          "items"
+        ],
+        "title": "InboxBrand",
+        "type": "object"
+      },
+      "InboxEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "brand_id": {
+            "description": "Empty for an account every brand shares",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "account": {
+            "default": "",
+            "description": "The account it was written to",
+            "title": "Account",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "comment",
+              "mention",
+              "review",
+              "message"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "found_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The watch term that found this public post; it was not written to the brand, and only the person approves a reply to it",
+            "title": "Found By"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "buying",
+                  "complaint",
+                  "question",
+                  "praise",
+                  "spam"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Category"
+          },
+          "needs_person": {
+            "description": "Money, a legal matter or a complaint: only the person approves",
+            "title": "Needs Person",
+            "type": "boolean"
+          },
+          "why_a_person": {
+            "anyOf": [
+              {
+                "enum": [
+                  "money",
+                  "legal",
+                  "complaint"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Why A Person"
+          },
+          "author": {
+            "$ref": "#/components/schemas/InboxPerson"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Rating"
+          },
+          "post": {
+            "$ref": "#/components/schemas/InboxPostRef"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Received At"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Due At"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "drafted",
+              "approved",
+              "sent",
+              "done",
+              "ignored"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Draft"
+          },
+          "draft_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Draft By"
+          },
+          "sends_from_skryvo": {
+            "description": "False where the reply is made on the platform itself",
+            "title": "Sends From Skryvo",
+            "type": "boolean"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assignee"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Approval"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "platform",
+          "kind",
+          "needs_person",
+          "author",
+          "text",
+          "post",
+          "overdue",
+          "status",
+          "sends_from_skryvo"
+        ],
+        "title": "InboxEntry",
+        "type": "object"
+      },
+      "InboxPerson": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "handle",
+          "url"
+        ],
+        "title": "InboxPerson",
+        "type": "object"
+      },
+      "InboxPostRef": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "InboxPostRef",
+        "type": "object"
+      },
+      "InboxToday": {
+        "additionalProperties": false,
+        "properties": {
+          "brands": {
+            "items": {
+              "$ref": "#/components/schemas/InboxBrand"
+            },
+            "title": "Brands",
+            "type": "array"
+          },
+          "next": {
+            "title": "Next",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brands",
+          "next"
+        ],
+        "title": "InboxToday",
+        "type": "object"
+      },
+      "InboxRead": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/InboxEntry"
+          },
+          "thread": {
+            "items": {
+              "$ref": "#/components/schemas/InboxEntry"
+            },
+            "title": "Thread",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item",
+          "thread"
+        ],
+        "title": "InboxRead",
+        "type": "object"
+      },
+      "InboxDrafted": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/InboxEntry"
+          },
+          "next": {
+            "title": "Next",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "next"
+        ],
+        "title": "InboxDrafted",
+        "type": "object"
+      },
+      "InboxSent": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/InboxEntry"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "boolean"
+          },
+          "waits_for_yes": {
+            "description": "The person approves it themselves: in Skryvo or from the link they were sent",
+            "title": "Waits For Yes",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Why it didn't go: reconnect, refused, unreachable, waiting, gone or failed",
+            "title": "Error"
+          }
+        },
+        "required": [
+          "item",
+          "sent",
+          "waits_for_yes"
+        ],
+        "title": "InboxSent",
+        "type": "object"
+      },
+      "BriefingBrand": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "went_live": {
+            "title": "Went Live",
+            "type": "integer"
+          },
+          "live": {
+            "items": {
+              "$ref": "#/components/schemas/BriefingPost"
+            },
+            "title": "Live",
+            "type": "array"
+          },
+          "taking_off": {
+            "items": {
+              "$ref": "#/components/schemas/TakingOff"
+            },
+            "title": "Taking Off",
+            "type": "array"
+          },
+          "needs_you": {
+            "$ref": "#/components/schemas/NeedsYou"
+          },
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/FailedPost"
+            },
+            "title": "Failed",
+            "type": "array"
+          },
+          "channels_to_fix": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelFix"
+            },
+            "title": "Channels To Fix",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "went_live",
+          "live",
+          "taking_off",
+          "needs_you",
+          "failed",
+          "channels_to_fix"
+        ],
+        "title": "BriefingBrand",
+        "type": "object"
+      },
+      "BriefingPost": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Platform"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "At"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "BriefingPost",
+        "type": "object"
+      },
+      "ChannelFix": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "brand_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Brand Ids",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "fix_url": {
+            "description": "Where the person reconnects it in Skryvo",
+            "title": "Fix Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "name",
+          "brand_ids",
+          "reason",
+          "fix_url"
+        ],
+        "title": "ChannelFix",
+        "type": "object"
+      },
+      "FailedPost": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Platform"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "FailedPost",
+        "type": "object"
+      },
+      "NeedsYou": {
+        "additionalProperties": false,
+        "properties": {
+          "approvals": {
+            "description": "Posts and replies waiting for this person's yes",
+            "title": "Approvals",
+            "type": "integer"
+          },
+          "inbox": {
+            "description": "Messages that need an answer",
+            "title": "Inbox",
+            "type": "integer"
+          },
+          "inbox_overdue": {
+            "title": "Inbox Overdue",
+            "type": "integer"
+          },
+          "found_by_listening": {
+            "default": 0,
+            "description": "Of those, public posts listening found that mention the brand's watch terms",
+            "title": "Found By Listening",
+            "type": "integer"
+          },
+          "failed": {
+            "description": "Posts that didn't go out in the last week",
+            "title": "Failed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "approvals",
+          "inbox",
+          "inbox_overdue",
+          "failed"
+        ],
+        "title": "NeedsYou",
+        "type": "object"
+      },
+      "TakingOff": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Platform"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "At"
+          },
+          "times_usual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Engagements against the account's usual: its median on that platform",
+            "title": "Times Usual"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "TakingOff",
+        "type": "object"
+      },
+      "BriefingAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "say": {
+            "description": "One or two sentences to read aloud, in the person's language",
+            "title": "Say",
+            "type": "string"
+          },
+          "since": {
+            "title": "Since",
+            "type": "string"
+          },
+          "brands": {
+            "items": {
+              "$ref": "#/components/schemas/BriefingBrand"
+            },
+            "title": "Brands",
+            "type": "array"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Allowance"
+          }
+        },
+        "required": [
+          "say",
+          "since",
+          "brands",
+          "left"
+        ],
+        "title": "BriefingAnswer",
+        "type": "object"
+      },
+      "WaitingItem": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "description": "message: someone wrote to the brand and no reply is written yet",
+            "enum": [
+              "post",
+              "reply",
+              "message"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "brand_id": {
+            "description": "Empty for a message to an account every brand shares",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Brand"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The account a message was written to",
+            "title": "Account"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Platform"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "What would go out: the post, or the reply",
+            "title": "Text"
+          },
+          "picture_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Picture Url"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Date"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Time"
+          },
+          "asked_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asked By"
+          },
+          "asked_as": {
+            "enum": [
+              "person",
+              "assistant",
+              "rule"
+            ],
+            "title": "Asked As",
+            "type": "string"
+          },
+          "needs_person": {
+            "description": "Money, a legal matter or a complaint: the person approves it in Skryvo",
+            "title": "Needs Person",
+            "type": "boolean"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WaitingMessage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "What a reply answers"
+          },
+          "found_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The watch term that found the public post a reply answers",
+            "title": "Found By"
+          },
+          "open_in_skryvo": {
+            "title": "Open In Skryvo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "brand_id",
+          "asked_as",
+          "needs_person",
+          "open_in_skryvo"
+        ],
+        "title": "WaitingItem",
+        "type": "object"
+      },
+      "WaitingMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "text"
+        ],
+        "title": "WaitingMessage",
+        "type": "object"
+      },
+      "WaitingAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "say": {
+            "description": "One or two sentences to read aloud, in the person's language",
+            "title": "Say",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "for_yes": {
+            "description": "Posts and replies of those waiting for the person's yes",
+            "title": "For Yes",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "thread": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/InboxEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "With item_id: everything else written under the same post",
+            "title": "Thread"
+          }
+        },
+        "required": [
+          "say",
+          "count",
+          "for_yes",
+          "items"
+        ],
+        "title": "WaitingAnswer",
+        "type": "object"
+      },
+      "WeekDay": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "label": {
+            "description": "The day as the person reads it, in their language",
+            "title": "Label",
+            "type": "string"
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/WeekPost"
+            },
+            "title": "Posts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "label",
+          "posts"
+        ],
+        "title": "WeekDay",
+        "type": "object"
+      },
+      "WeekPost": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Time"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Platform"
+          },
+          "platform_name": {
+            "title": "Platform Name",
+            "type": "string"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "picture_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Picture Url"
+          },
+          "state": {
+            "description": "waiting: for the person's own yes",
+            "enum": [
+              "waiting",
+              "scheduled",
+              "going_out",
+              "posted",
+              "didnt_post",
+              "needs_account",
+              "draft"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform_name",
+          "brand",
+          "text",
+          "state"
+        ],
+        "title": "WeekPost",
+        "type": "object"
+      },
+      "WeekAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "say": {
+            "description": "One or two sentences to read aloud, in the person's language",
+            "title": "Say",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "brands": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Brands",
+            "type": "array"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/WeekDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          },
+          "open_in_skryvo": {
+            "title": "Open In Skryvo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "say",
+          "start",
+          "end",
+          "brands",
+          "days",
+          "count",
+          "waiting",
+          "open_in_skryvo"
+        ],
+        "title": "WeekAnswer",
+        "type": "object"
+      },
+      "PhotoAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "say": {
+            "description": "One or two sentences to read aloud, in the person's language",
+            "title": "Say",
+            "type": "string"
+          },
+          "photo_id": {
+            "description": "Builds a post around this photo",
+            "title": "Photo Id",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "brand_id": {
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "open_in_skryvo": {
+            "title": "Open In Skryvo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "say",
+          "photo_id",
+          "url",
+          "brand_id",
+          "brand",
+          "open_in_skryvo"
+        ],
+        "title": "PhotoAnswer",
+        "type": "object"
+      },
+      "ApproveAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "say": {
+            "description": "One or two sentences to read aloud, in the person's language",
+            "title": "Say",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "post",
+              "reply"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "post": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Post"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxSent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "asked": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approved",
+                  "declined"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The person's own answer when their assistant's app asked them",
+            "title": "Asked"
+          }
+        },
+        "required": [
+          "say",
+          "kind"
+        ],
+        "title": "ApproveAnswer",
         "type": "object"
       },
       "Platform": {
@@ -8940,117 +12087,6 @@
         "title": "ArticlePlan",
         "type": "object"
       },
-      "JobError": {
-        "additionalProperties": false,
-        "properties": {
-          "status": {
-            "description": "The HTTP status the call would have answered",
-            "title": "Status",
-            "type": "integer"
-          },
-          "detail": {
-            "title": "Detail",
-            "type": "string"
-          }
-        },
-        "required": [
-          "status",
-          "detail"
-        ],
-        "title": "JobError",
-        "type": "object"
-      },
-      "Job": {
-        "additionalProperties": false,
-        "properties": {
-          "job_id": {
-            "title": "Job Id",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "drafts",
-              "pictures",
-              "article_plan"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "running",
-              "done",
-              "failed"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "answer": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PostsToConfirm"
-              },
-              {
-                "$ref": "#/components/schemas/PostsWritten"
-              },
-              {
-                "$ref": "#/components/schemas/Pictures"
-              },
-              {
-                "$ref": "#/components/schemas/ArticlePlan"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "The route's own answer, once done",
-            "title": "Answer"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/JobError"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null
-          },
-          "started_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Started At"
-          },
-          "finished_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Finished At"
-          }
-        },
-        "required": [
-          "job_id",
-          "kind",
-          "status"
-        ],
-        "title": "Job",
-        "type": "object"
-      },
       "ArticleDone": {
         "additionalProperties": false,
         "properties": {
@@ -9115,6 +12151,550 @@
           "open_in_skryvo"
         ],
         "title": "ArticleDone",
+        "type": "object"
+      },
+      "ArticleImported": {
+        "additionalProperties": false,
+        "properties": {
+          "article_id": {
+            "title": "Article Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "done",
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "left_out": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Left Out",
+            "type": "object"
+          }
+        },
+        "required": [
+          "article_id",
+          "status",
+          "title",
+          "receipt",
+          "left_out"
+        ],
+        "title": "ArticleImported",
+        "type": "object"
+      },
+      "ArticleImproved": {
+        "additionalProperties": false,
+        "properties": {
+          "article_id": {
+            "title": "Article Id",
+            "type": "string"
+          },
+          "goal": {
+            "enum": [
+              "seo",
+              "geo_citations",
+              "accuracy"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "score_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Score Before"
+          },
+          "score_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Score After"
+          },
+          "changes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "remaining_issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Remaining Issues",
+            "type": "array"
+          },
+          "saved_as_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Saved As Version"
+          },
+          "charged": {
+            "title": "Charged",
+            "type": "boolean"
+          },
+          "open_in_skryvo": {
+            "title": "Open In Skryvo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "article_id",
+          "goal",
+          "changes",
+          "remaining_issues",
+          "charged",
+          "open_in_skryvo"
+        ],
+        "title": "ArticleImproved",
+        "type": "object"
+      },
+      "Claim": {
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "title": "Claim",
+            "type": "string"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "claim",
+          "verdict",
+          "why",
+          "sources"
+        ],
+        "title": "Claim",
+        "type": "object"
+      },
+      "Claims": {
+        "additionalProperties": false,
+        "properties": {
+          "checked": {
+            "title": "Checked",
+            "type": "integer"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "integer"
+          },
+          "by_verdict": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Verdict",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "checked",
+          "verified",
+          "by_verdict",
+          "items"
+        ],
+        "title": "Claims",
+        "type": "object"
+      },
+      "Created": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "written",
+            "title": "Status",
+            "type": "string"
+          },
+          "brand_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Brand Id"
+          },
+          "generation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Generation Id"
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/CreatedLine"
+            },
+            "title": "Posts",
+            "type": "array"
+          },
+          "placed": {
+            "description": "One calendar post per channel named, held for a yes",
+            "items": {
+              "$ref": "#/components/schemas/Post"
+            },
+            "title": "Placed",
+            "type": "array"
+          },
+          "open_in_skryvo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Open In Skryvo"
+          }
+        },
+        "required": [
+          "status",
+          "posts",
+          "placed"
+        ],
+        "title": "Created",
+        "type": "object"
+      },
+      "CreatedLine": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          },
+          "picture_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Picture Url"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error"
+          }
+        },
+        "required": [
+          "platform"
+        ],
+        "title": "CreatedLine",
+        "type": "object"
+      },
+      "JobError": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "description": "The HTTP status the call would have answered",
+            "title": "Status",
+            "type": "integer"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "detail"
+        ],
+        "title": "JobError",
+        "type": "object"
+      },
+      "PictureMade": {
+        "additionalProperties": false,
+        "properties": {
+          "brand_id": {
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "pictures": {
+            "items": {
+              "$ref": "#/components/schemas/Picture"
+            },
+            "title": "Pictures",
+            "type": "array"
+          },
+          "credits_used": {
+            "title": "Credits Used",
+            "type": "integer"
+          },
+          "credits_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Null when the plan has no limit",
+            "title": "Credits Left"
+          },
+          "draft_id": {
+            "title": "Draft Id",
+            "type": "string"
+          },
+          "open_in_skryvo": {
+            "title": "Open In Skryvo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand_id",
+          "headline",
+          "pictures",
+          "credits_used",
+          "draft_id",
+          "open_in_skryvo"
+        ],
+        "title": "PictureMade",
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "headings": {
+            "title": "Headings",
+            "type": "integer"
+          },
+          "pictures": {
+            "title": "Pictures",
+            "type": "integer"
+          },
+          "tables": {
+            "title": "Tables",
+            "type": "integer"
+          },
+          "links": {
+            "title": "Links",
+            "type": "integer"
+          },
+          "words": {
+            "title": "Words",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "headings",
+          "pictures",
+          "tables",
+          "links",
+          "words"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "Job": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "drafts",
+              "pictures",
+              "article_plan",
+              "calendar_plan",
+              "import",
+              "improve",
+              "article"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Where the work is, while it runs",
+            "title": "Stage"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PostsToConfirm"
+              },
+              {
+                "$ref": "#/components/schemas/PostsWritten"
+              },
+              {
+                "$ref": "#/components/schemas/Created"
+              },
+              {
+                "$ref": "#/components/schemas/Pictures"
+              },
+              {
+                "$ref": "#/components/schemas/PictureMade"
+              },
+              {
+                "$ref": "#/components/schemas/ArticlePlan"
+              },
+              {
+                "$ref": "#/components/schemas/GeneratedPlanResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ArticleImported"
+              },
+              {
+                "$ref": "#/components/schemas/ArticleImproved"
+              },
+              {
+                "$ref": "#/components/schemas/ArticleDone"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The route's own answer, once done",
+            "title": "Answer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobError"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Finished At"
+          }
+        },
+        "required": [
+          "job_id",
+          "kind",
+          "status"
+        ],
+        "title": "Job",
         "type": "object"
       },
       "ArticleFailed": {
@@ -9222,73 +12802,6 @@
           "field"
         ],
         "title": "ChosenSetting",
-        "type": "object"
-      },
-      "Claim": {
-        "additionalProperties": false,
-        "properties": {
-          "claim": {
-            "title": "Claim",
-            "type": "string"
-          },
-          "verdict": {
-            "title": "Verdict",
-            "type": "string"
-          },
-          "why": {
-            "title": "Why",
-            "type": "string"
-          },
-          "sources": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Sources",
-            "type": "array"
-          }
-        },
-        "required": [
-          "claim",
-          "verdict",
-          "why",
-          "sources"
-        ],
-        "title": "Claim",
-        "type": "object"
-      },
-      "Claims": {
-        "additionalProperties": false,
-        "properties": {
-          "checked": {
-            "title": "Checked",
-            "type": "integer"
-          },
-          "verified": {
-            "title": "Verified",
-            "type": "integer"
-          },
-          "by_verdict": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "title": "By Verdict",
-            "type": "object"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/Claim"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "required": [
-          "checked",
-          "verified",
-          "by_verdict",
-          "items"
-        ],
-        "title": "Claims",
         "type": "object"
       },
       "BlogDraft": {
@@ -9436,92 +12949,6 @@
           "left"
         ],
         "title": "ArticleSeo",
-        "type": "object"
-      },
-      "ArticleImproved": {
-        "additionalProperties": false,
-        "properties": {
-          "article_id": {
-            "title": "Article Id",
-            "type": "string"
-          },
-          "goal": {
-            "enum": [
-              "seo",
-              "geo_citations",
-              "accuracy"
-            ],
-            "title": "Goal",
-            "type": "string"
-          },
-          "score_before": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Score Before"
-          },
-          "score_after": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Score After"
-          },
-          "changes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Changes",
-            "type": "array"
-          },
-          "remaining_issues": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Remaining Issues",
-            "type": "array"
-          },
-          "saved_as_version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Saved As Version"
-          },
-          "charged": {
-            "title": "Charged",
-            "type": "boolean"
-          },
-          "open_in_skryvo": {
-            "title": "Open In Skryvo",
-            "type": "string"
-          }
-        },
-        "required": [
-          "article_id",
-          "goal",
-          "changes",
-          "remaining_issues",
-          "charged",
-          "open_in_skryvo"
-        ],
-        "title": "ArticleImproved",
         "type": "object"
       },
       "Place": {
@@ -9723,77 +13150,6 @@
           "open_in_skryvo"
         ],
         "title": "ArticleResults",
-        "type": "object"
-      },
-      "Receipt": {
-        "additionalProperties": false,
-        "properties": {
-          "headings": {
-            "title": "Headings",
-            "type": "integer"
-          },
-          "pictures": {
-            "title": "Pictures",
-            "type": "integer"
-          },
-          "tables": {
-            "title": "Tables",
-            "type": "integer"
-          },
-          "links": {
-            "title": "Links",
-            "type": "integer"
-          },
-          "words": {
-            "title": "Words",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "headings",
-          "pictures",
-          "tables",
-          "links",
-          "words"
-        ],
-        "title": "Receipt",
-        "type": "object"
-      },
-      "ArticleImported": {
-        "additionalProperties": false,
-        "properties": {
-          "article_id": {
-            "title": "Article Id",
-            "type": "string"
-          },
-          "status": {
-            "const": "done",
-            "title": "Status",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "receipt": {
-            "$ref": "#/components/schemas/Receipt"
-          },
-          "left_out": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "title": "Left Out",
-            "type": "object"
-          }
-        },
-        "required": [
-          "article_id",
-          "status",
-          "title",
-          "receipt",
-          "left_out"
-        ],
-        "title": "ArticleImported",
         "type": "object"
       },
       "RepurposedPost": {
@@ -10671,6 +14027,516 @@
         "title": "ResultsReadyEvent",
         "type": "object"
       },
+      "LeadData": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "brand_id": {
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "author_handle": {
+            "title": "Author Handle",
+            "type": "string"
+          },
+          "author_url": {
+            "title": "Author Url",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "post_title": {
+            "title": "Post Title",
+            "type": "string"
+          },
+          "post_url": {
+            "title": "Post Url",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Received At"
+          },
+          "marked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Marked At"
+          },
+          "marked_by": {
+            "title": "Marked By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "brand",
+          "item_id",
+          "platform",
+          "kind",
+          "author_name",
+          "author_handle",
+          "author_url",
+          "text",
+          "post_title",
+          "post_url",
+          "url",
+          "marked_by"
+        ],
+        "title": "LeadData",
+        "type": "object"
+      },
+      "LeadCreatedEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The event's id, the same on every endpoint and retry",
+            "title": "Id",
+            "type": "string"
+          },
+          "created": {
+            "title": "Created",
+            "type": "string"
+          },
+          "test": {
+            "title": "Test",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "lead.created",
+            "title": "Type",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LeadData"
+          }
+        },
+        "required": [
+          "id",
+          "created",
+          "test",
+          "type",
+          "data"
+        ],
+        "title": "LeadCreatedEvent",
+        "type": "object"
+      },
+      "ChannelEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "say": {
+            "description": "One sentence to read aloud, in the account's language",
+            "title": "Say",
+            "type": "string"
+          },
+          "channel_id": {
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "ended",
+              "ending"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Days until access ends, when ending",
+            "title": "Days Left"
+          },
+          "fix_url": {
+            "title": "Fix Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "say",
+          "channel_id",
+          "platform",
+          "name",
+          "reason",
+          "fix_url"
+        ],
+        "title": "ChannelEvent",
+        "type": "object"
+      },
+      "ChannelDisconnectedEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The event's id, the same on every endpoint and retry",
+            "title": "Id",
+            "type": "string"
+          },
+          "created": {
+            "title": "Created",
+            "type": "string"
+          },
+          "test": {
+            "title": "Test",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "channel.disconnected",
+            "title": "Type",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ChannelEvent"
+          }
+        },
+        "required": [
+          "id",
+          "created",
+          "test",
+          "type",
+          "data"
+        ],
+        "title": "ChannelDisconnectedEvent",
+        "type": "object"
+      },
+      "ApprovalEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "say": {
+            "description": "One sentence to read aloud, in the account's language",
+            "title": "Say",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "post",
+              "reply"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "item_id": {
+            "description": "The post or inbox item; approve and change take it",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "brand_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Brand Id"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "by_assistant": {
+            "title": "By Assistant",
+            "type": "boolean"
+          },
+          "for_user_ids": {
+            "description": "Who this yes waits for",
+            "items": {
+              "type": "string"
+            },
+            "title": "For User Ids",
+            "type": "array"
+          },
+          "open_in_skryvo": {
+            "title": "Open In Skryvo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "say",
+          "kind",
+          "item_id",
+          "brand",
+          "platform",
+          "by_assistant",
+          "for_user_ids",
+          "open_in_skryvo"
+        ],
+        "title": "ApprovalEvent",
+        "type": "object"
+      },
+      "ApprovalWaitingEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The event's id, the same on every endpoint and retry",
+            "title": "Id",
+            "type": "string"
+          },
+          "created": {
+            "title": "Created",
+            "type": "string"
+          },
+          "test": {
+            "title": "Test",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "approval.waiting",
+            "title": "Type",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ApprovalEvent"
+          }
+        },
+        "required": [
+          "id",
+          "created",
+          "test",
+          "type",
+          "data"
+        ],
+        "title": "ApprovalWaitingEvent",
+        "type": "object"
+      },
+      "InboxEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "say": {
+            "description": "One sentence to read aloud, in the account's language",
+            "title": "Say",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "brand_id": {
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "buying",
+              "complaint",
+              "money",
+              "legal"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "open_in_skryvo": {
+            "title": "Open In Skryvo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "say",
+          "item_id",
+          "brand_id",
+          "brand",
+          "platform",
+          "kind",
+          "open_in_skryvo"
+        ],
+        "title": "InboxEvent",
+        "type": "object"
+      },
+      "InboxNeeds_PersonEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The event's id, the same on every endpoint and retry",
+            "title": "Id",
+            "type": "string"
+          },
+          "created": {
+            "title": "Created",
+            "type": "string"
+          },
+          "test": {
+            "title": "Test",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "inbox.needs_person",
+            "title": "Type",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/InboxEvent"
+          }
+        },
+        "required": [
+          "id",
+          "created",
+          "test",
+          "type",
+          "data"
+        ],
+        "title": "InboxNeeds_PersonEvent",
+        "type": "object"
+      },
+      "TakingOffEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "say": {
+            "description": "One sentence to read aloud, in the account's language",
+            "title": "Say",
+            "type": "string"
+          },
+          "post_id": {
+            "title": "Post Id",
+            "type": "string"
+          },
+          "brand_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Brand Id"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "times_usual": {
+            "description": "Engagement against the brand's usual on this platform",
+            "title": "Times Usual",
+            "type": "number"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "say",
+          "post_id",
+          "brand",
+          "platform",
+          "times_usual",
+          "url"
+        ],
+        "title": "TakingOffEvent",
+        "type": "object"
+      },
+      "PostTaking_OffEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The event's id, the same on every endpoint and retry",
+            "title": "Id",
+            "type": "string"
+          },
+          "created": {
+            "title": "Created",
+            "type": "string"
+          },
+          "test": {
+            "title": "Test",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "post.taking_off",
+            "title": "Type",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TakingOffEvent"
+          }
+        },
+        "required": [
+          "id",
+          "created",
+          "test",
+          "type",
+          "data"
+        ],
+        "title": "PostTaking_OffEvent",
+        "type": "object"
+      },
       "JobDoneEvent": {
         "additionalProperties": false,
         "properties": {
@@ -10740,6 +14606,41 @@
         ],
         "title": "JobFailedEvent",
         "type": "object"
+      },
+      "JobCancelledEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The event's id, the same on every endpoint and retry",
+            "title": "Id",
+            "type": "string"
+          },
+          "created": {
+            "title": "Created",
+            "type": "string"
+          },
+          "test": {
+            "title": "Test",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "job.cancelled",
+            "title": "Type",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Job"
+          }
+        },
+        "required": [
+          "id",
+          "created",
+          "test",
+          "type",
+          "data"
+        ],
+        "title": "JobCancelledEvent",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -10803,6 +14704,10 @@
       "description": "How published posts and articles did."
     },
     {
+      "name": "Inbox",
+      "description": "What people wrote to the brands, drafted and approved."
+    },
+    {
       "name": "Webhooks",
       "description": "Signed event deliveries to your own HTTPS endpoint."
     }
@@ -10863,14 +14768,14 @@
                   "status": "posted",
                   "reason": null,
                   "awaiting_approval": false,
-                  "reviewer_approval": null,
+                  "approval": null,
                   "auto_publish": true,
                   "text": "We just opened our new studio in Leeds. Come say hello this Saturday.",
                   "topic": "New studio opening",
                   "written": true,
                   "publish_error": null,
                   "posted_url": "https://www.linkedin.com/feed/1",
-                  "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24"
+                  "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24&post=c1a2b3c4d5"
                 }
               }
             }
@@ -10938,14 +14843,14 @@
                   "status": "didnt_post",
                   "reason": "LinkedIn didn't take it. Check LinkedIn, then press Try again.",
                   "awaiting_approval": false,
-                  "reviewer_approval": null,
+                  "approval": null,
                   "auto_publish": false,
                   "text": "We just opened our new studio in Leeds. Come say hello this Saturday.",
                   "topic": "New studio opening",
                   "written": true,
                   "publish_error": "LinkedIn didn't take it. Check LinkedIn, then press Try again.",
                   "posted_url": null,
-                  "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24"
+                  "open_in_skryvo": "https://app.skryvo.ai/calendar?date=2026-11-24&post=c1a2b3c4d5"
                 }
               }
             }
@@ -11154,6 +15059,349 @@
         }
       }
     },
+    "lead.created": {
+      "post": {
+        "summary": "A message was marked as a lead",
+        "description": "Someone on the team marked a message in the inbox as a lead, usually a buying question: who wrote it, where, their words and the post it sits under.\n\nEach delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row.",
+        "operationId": "on_lead_created",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "Skryvo-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Delivery",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadCreatedEvent"
+              },
+              "example": {
+                "id": "evt_6f1d0c9e8b7a6f5e4d3c2b1a",
+                "type": "lead.created",
+                "created": "2026-11-24T09:00:03+00:00",
+                "test": false,
+                "data": {
+                  "id": "bv_crumb_instagram_4f1c2a9b8e7d6c5b4a3f2e1d",
+                  "brand_id": "bv_crumb",
+                  "brand": "Crumb Bakery",
+                  "item_id": "instagram_4f1c2a9b8e7d6c5b4a3f2e1d",
+                  "platform": "instagram",
+                  "kind": "comment",
+                  "author_name": "Sam Lee",
+                  "author_handle": "samlee",
+                  "author_url": "",
+                  "text": "Do you cater weddings? We need 120 pastries in June.",
+                  "post_title": "Fresh sourdough every morning",
+                  "post_url": "https://www.instagram.com/p/abc/",
+                  "url": "",
+                  "received_at": "2026-12-15T08:12:00+00:00",
+                  "marked_at": "2026-12-15T09:02:00+00:00",
+                  "marked_by": "Ana"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received; any other answer is retried."
+          }
+        }
+      }
+    },
+    "channel.disconnected": {
+      "post": {
+        "summary": "A channel needs reconnecting",
+        "description": "A channel's access ended (`reason: ended`), or ends within a week without a reconnect (`reason: ending`, with `days_left`). Sent once per channel and ending; `fix_url` opens the reconnect in Skryvo.\n\nEach delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row.",
+        "operationId": "on_channel_disconnected",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "Skryvo-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Delivery",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelDisconnectedEvent"
+              },
+              "example": {
+                "id": "evt_6f1d0c9e8b7a6f5e4d3c2b1a",
+                "type": "channel.disconnected",
+                "created": "2026-11-24T09:00:03+00:00",
+                "test": false,
+                "data": {
+                  "say": "The LinkedIn account Crumb Bakery needs reconnecting before it can post again.",
+                  "channel_id": "conn_9f8e7d",
+                  "platform": "linkedin",
+                  "name": "Crumb Bakery",
+                  "reason": "ended",
+                  "days_left": null,
+                  "fix_url": "https://app.skryvo.ai/channels/conn_9f8e7d/reconnect?workspace=u1"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received; any other answer is retried."
+          }
+        }
+      }
+    },
+    "approval.waiting": {
+      "post": {
+        "summary": "A post or reply waits for a yes",
+        "description": "A post or an inbox reply was placed by an assistant or a teammate who doesn't decide, and waits for a yes on its exact words. `for_user_ids` are the people it waits for; `item_id` is what `approve` and `change` take.\n\nEach delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row.",
+        "operationId": "on_approval_waiting",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "Skryvo-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Delivery",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalWaitingEvent"
+              },
+              "example": {
+                "id": "evt_6f1d0c9e8b7a6f5e4d3c2b1a",
+                "type": "approval.waiting",
+                "created": "2026-11-24T09:00:03+00:00",
+                "test": false,
+                "data": {
+                  "say": "Crumb Bakery: a LinkedIn post is waiting for your yes.",
+                  "kind": "post",
+                  "item_id": "c1a2b3c4d5",
+                  "brand_id": "bv_crumb",
+                  "brand": "Crumb Bakery",
+                  "platform": "linkedin",
+                  "by_assistant": true,
+                  "for_user_ids": [
+                    "u1"
+                  ],
+                  "open_in_skryvo": "https://app.skryvo.ai/approvals/c1a2b3c4d5?workspace=u1"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received; any other answer is retried."
+          }
+        }
+      }
+    },
+    "inbox.needs_person": {
+      "post": {
+        "summary": "A message needs a person",
+        "description": "A buying question, a complaint, or a message about money or a legal matter arrived in the inbox. Sent once per message; the words stay in Skryvo.\n\nEach delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row.",
+        "operationId": "on_inbox_needs_person",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "Skryvo-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Delivery",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxNeeds_PersonEvent"
+              },
+              "example": {
+                "id": "evt_6f1d0c9e8b7a6f5e4d3c2b1a",
+                "type": "inbox.needs_person",
+                "created": "2026-11-24T09:00:03+00:00",
+                "test": false,
+                "data": {
+                  "say": "Crumb Bakery: a buying question on Instagram needs you.",
+                  "item_id": "instagram_4f1c2a9b8e7d6c5b4a3f2e1d",
+                  "brand_id": "bv_crumb",
+                  "brand": "Crumb Bakery",
+                  "platform": "instagram",
+                  "kind": "buying",
+                  "open_in_skryvo": "https://app.skryvo.ai/inbox?brand=bv_crumb&item=instagram_4f1c2a9b8e7d6c5b4a3f2e1d&workspace=u1"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received; any other answer is retried."
+          }
+        }
+      }
+    },
+    "post.taking_off": {
+      "post": {
+        "summary": "A post is taking off",
+        "description": "A published post reached twice or more its brand's usual engagement on that platform. Sent once per post.\n\nEach delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row.",
+        "operationId": "on_post_taking_off",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "Skryvo-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Delivery",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostTaking_OffEvent"
+              },
+              "example": {
+                "id": "evt_6f1d0c9e8b7a6f5e4d3c2b1a",
+                "type": "post.taking_off",
+                "created": "2026-11-24T09:00:03+00:00",
+                "test": false,
+                "data": {
+                  "say": "Crumb Bakery: the LinkedIn post is taking off, at 3.4 times its usual engagement.",
+                  "post_id": "c1a2b3c4d5",
+                  "brand_id": "bv_crumb",
+                  "brand": "Crumb Bakery",
+                  "platform": "linkedin",
+                  "times_usual": 3.4,
+                  "url": "https://www.linkedin.com/feed/1"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received; any other answer is retried."
+          }
+        }
+      }
+    },
     "job.done": {
       "post": {
         "summary": "A long call finished",
@@ -11288,6 +15536,72 @@
                     "status": 422,
                     "detail": "This brand has no kept look yet."
                   },
+                  "started_at": "2026-11-24T09:00:00+00:00",
+                  "finished_at": "2026-11-24T09:01:12+00:00"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received; any other answer is retried."
+          }
+        }
+      }
+    },
+    "job.cancelled": {
+      "post": {
+        "summary": "A long call was cancelled",
+        "description": "Posted to a call's own `callback_url`, never to a webhook. `data` is the job; what it charged was handed back.\n\nEach delivery is a POST with `Skryvo-Event`, `Skryvo-Delivery` and `Skryvo-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>`, where the HMAC is keyed by the whole secret (`whsec_…`) over `<t>.<raw body>`. Compare in constant time and refuse a `t` more than five minutes old. Answer 2xx within 10 seconds; anything else is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours, and an endpoint is paused after 15 failed tries in a row.",
+        "operationId": "on_job_cancelled",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "Skryvo-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Delivery",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Skryvo-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobCancelledEvent"
+              },
+              "example": {
+                "id": "evt_6f1d0c9e8b7a6f5e4d3c2b1a",
+                "type": "job.cancelled",
+                "created": "2026-11-24T09:00:03+00:00",
+                "test": false,
+                "data": {
+                  "job_id": "job_5e4d3c2b1a09f8e7d6c5b4a3",
+                  "kind": "pictures",
+                  "status": "cancelled",
+                  "answer": null,
+                  "error": null,
                   "started_at": "2026-11-24T09:00:00+00:00",
                   "finished_at": "2026-11-24T09:01:12+00:00"
                 }
